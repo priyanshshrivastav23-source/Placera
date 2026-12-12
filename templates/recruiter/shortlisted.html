@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Shortlisted Candidates · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Shortlisted Candidates</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Shortlisted &amp; Advancing Candidates</h1>
+    <p class="text-muted small mb-0">Candidates currently in Shortlisted, Assessment, Interview, or Selected stages.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Department &amp; CGPA</th>
+                    <th>Job Role</th>
+                    <th>Stage</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in candidates %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ c.student_name }}</div>
+                        <div class="small text-muted">{{ c.enrollment_number }} · {{ c.student_email }}</div>
+                    </td>
+                    <td class="small">{{ c.department_code }} · CGPA {{ '%.2f'|format(c.current_cgpa) }}</td>
+                    <td class="small fw-medium">{{ c.job_title }}</td>
+                    <td><span class="pl-badge {{ c.status|status_badge }}">{{ c.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('recruiter.applicant_detail', app_id=c.application_id) }}" class="pl-btn-outline py-1 px-2 small">Manage</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center py-5 text-muted small">No shortlisted candidates yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

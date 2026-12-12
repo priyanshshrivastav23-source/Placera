@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Manage Departments · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Manage Departments</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Academic Departments</h1>
+    <p class="text-muted small mb-0">Configure academic branches and monitor department-wise placement ratios.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Add Department</h2></div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Department Code *</label>
+                        <input type="text" name="code" class="form-control" placeholder="e.g., CSBS" maxlength="12" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Full Department Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="Computer Science & Business Systems" required>
+                    </div>
+                    <button type="submit" class="pl-btn-dark w-100 justify-content-center">Add Department</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Department Statistics ({{ departments|length }})</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Code</th><th>Name</th><th>Students</th><th>Placed</th><th>Placement %</th><th>Avg Package</th></tr></thead>
+                    <tbody>
+                        {% for d in departments %}
+                        <tr>
+                            <td class="fw-semibold">{{ d.department_code }}</td>
+                            <td>{{ d.department_name }}</td>
+                            <td>{{ d.total_students }}</td>
+                            <td class="fw-semibold text-success">{{ d.placed_students }}</td>
+                            <td>{{ d.placement_percentage }}%</td>
+                            <td class="small">{{ d.avg_annual_package|format_comp('INR', 'Per Annum') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Notifications · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Notifications</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Notifications</h1>
+        <p class="text-muted small mb-0">Applicant updates, job approval notices, and system announcements.</p>
+    </div>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="mark_all">
+        <button type="submit" class="pl-btn-dark">Mark All Read</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card">
+    <div class="list-group list-group-flush">
+        {% for n in notifications %}
+        <div class="list-group-item p-3 d-flex justify-content-between align-items-start gap-3 {% if not n.is_read %}bg-primary bg-opacity-10{% endif %}">
+            <div>
+                <div class="fw-semibold small">{{ n.title }}</div>
+                <div class="small text-muted">{{ n.message }}</div>
+                <div class="text-muted" style="font-size:0.74rem;">{{ n.created_at }}</div>
+            </div>
+            <div class="d-flex gap-2">
+                {% if n.link_url %}<a href="{{ n.link_url }}" class="pl-btn-outline py-1 px-2 small">Open</a>{% endif %}
+                {% if not n.is_read %}
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="mark_read">
+                    <input type="hidden" name="notification_id" value="{{ n.notification_id }}">
+                    <button type="submit" class="btn btn-sm btn-light border">Read</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="p-5 text-center text-muted small">No notifications yet.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Company Profile · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Company Profile</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">{{ company.name }}</h1>
+        <p class="text-muted small mb-0">Organization details displayed to students on approved job postings.</p>
+    </div>
+    <span class="pl-badge {{ company.approval_status|status_badge }}">{{ company.approval_status }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card" style="max-width: 720px;">
+    <div class="pl-card-header"><h2 class="h6 mb-0">Company Details</h2></div>
+    <div class="pl-card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Company Name</label>
+                    <input type="text" class="form-control bg-light" value="{{ company.name }}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Website</label>
+                    <input type="url" name="website" class="form-control" value="{{ company.website or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Industry *</label>
+                    <input type="text" name="industry" class="form-control" value="{{ company.industry }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Headquarters Location *</label>
+                    <input type="text" name="location" class="form-control" value="{{ company.location }}" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Company Overview</label>
+                    <textarea name="description" rows="4" class="form-control">{{ company.description or '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="pl-btn-dark">Update Company Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

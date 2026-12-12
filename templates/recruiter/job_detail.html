@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.jobs') }}" class="text-muted">&larr; Back to Job Postings</a>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="h4 mb-0">{{ job.title }}</h1>
+            <span class="pl-badge {{ job.approval_status|status_badge }}">{{ job.approval_status }}</span>
+            <span class="pl-badge {{ job.posting_status|status_badge }}">{{ job.posting_status }}</span>
+        </div>
+        <p class="text-muted small mb-0 mt-1">{{ job.company_name }} · {{ job.job_type }} · {{ job.compensation_amount|format_comp(job.compensation_currency, job.compensation_period) }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('recruiter.applicants', job_id=job.job_id) }}" class="pl-btn-outline">View Applicants ({{ applicants|length }})</a>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="toggle_status">
+            <button type="submit" class="pl-btn-dark">
+                {{ 'Close Posting' if job.posting_status == 'Open' else 'Reopen Posting' }}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Edit Job Posting</h2></div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="edit">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Job Title *</label>
+                            <input type="text" name="title" class="form-control" value="{{ job.title }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location *</label>
+                            <input type="text" name="location" class="form-control" value="{{ job.location }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Application Deadline *</label>
+                            <input type="date" name="application_deadline" class="form-control" value="{{ job.application_deadline }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Min CGPA *</label>
+                            <input type="number" step="0.01" min="0" max="10" name="min_cgpa" class="form-control" value="{{ job.min_cgpa }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Backlogs *</label>
+                            <input type="number" min="0" name="max_backlogs" class="form-control" value="{{ job.max_backlogs }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Openings *</label>
+                            <input type="number" min="1" name="openings" class="form-control" value="{{ job.openings }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Posting Status</label>
+                            <select name="posting_status" class="form-select">
+                                {% for ps in ['Open', 'Closed', 'Draft'] %}
+                                <option value="{{ ps }}" {% if job.posting_status == ps %}selected{% endif %}>{{ ps }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description *</label>
+                            <textarea name="description" rows="4" class="form-control" required>{{ job.description }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Eligible Departments *</label>
+                            <div class="border rounded p-2" style="max-height:170px;overflow-y:auto;">
+                                {% for d in departments %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="eligible_departments" value="{{ d.department_id }}" id="jd_{{ d.department_id }}"
+                                           {% if d.department_id in selected_depts %}checked{% endif %}>
+                                    <label class="form-check-label small" for="jd_{{ d.department_id }}">{{ d.code }} — {{ d.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Required Skills</label>
+                            <div class="border rounded p-2" style="max-height:170px;overflow-y:auto;">
+                                {% for s in skills %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="required_skills" value="{{ s.skill_id }}" id="js_{{ s.skill_id }}"
+                                           {% if s.skill_id in selected_skills %}checked{% endif %}>
+                                    <label class="form-check-label small" for="js_{{ s.skill_id }}">{{ s.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="pl-btn-dark">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Recent Applicants ({{ applicants|length }})</h2></div>
+            <div class="list-group list-group-flush">
+                {% for a in applicants[:10] %}
+                <a href="{{ url_for('recruiter.applicant_detail', app_id=a.application_id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <div class="fw-semibold small">{{ a.student_name }}</div>
+                        <div class="text-muted" style="font-size:0.76rem;">{{ a.department_code }} · CGPA {{ '%.2f'|format(a.current_cgpa) }}</div>
+                    </div>
+                    <span class="pl-badge {{ a.status|status_badge }}">{{ a.status }}</span>
+                </a>
+                {% else %}
+                <div class="p-4 text-center text-muted small">No applicants yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Instance secrets & runtime files
+instance/
+.env
+*.log
+
+# Generated SQLite database & uploaded/demo PDF resumes
+database/*.db
+database/*.db-journal
+database/*.db-wal
+uploads/resumes/*.pdf
+!uploads/resumes/.gitkeep
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

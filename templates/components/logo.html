@@ -1,0 +1,10 @@
+{% macro placera_mark(size=26, color='currentColor') %}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Left stepped wing -->
+    <path d="M10 48 L27 31 L40 31 L40 66 L24 66 L24 48 Z" fill="{{ color }}"/>
+    <!-- Top right P loop -->
+    <path d="M40 14 L68 14 L86 32 L86 48 L62 48 L62 31 L40 31 Z" fill="{{ color }}"/>
+    <!-- Bottom P stem with 45-degree chamfer -->
+    <path d="M40 66 L54 48 L66 48 L66 64 L54 64 L54 86 L40 86 Z" fill="{{ color }}"/>
+</svg>
+{% endmacro %}

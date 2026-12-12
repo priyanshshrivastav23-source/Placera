@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}{{ application.student_name }} · Applicant Review · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.applicants') }}" class="text-muted">&larr; Back to Applicants</a>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <span class="pl-avatar pl-avatar-dark" style="width:48px;height:48px;font-size:1rem;">{{ application.student_name|initials }}</span>
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h1 class="h4 mb-0">{{ application.student_name }}</h1>
+                <span class="pl-badge {{ application.status|status_badge }}">{{ application.status }}</span>
+            </div>
+            <p class="text-muted small mb-0 mt-1">
+                {{ application.enrollment_number }} · {{ application.department_code }} · Applied for <strong>{{ application.job_title }}</strong>
+            </p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('recruiter.download_applicant_resume', app_id=application.application_id) }}" target="_blank" class="pl-btn-outline">
+            <i class="bi bi-eye"></i> Preview Resume
+        </a>
+        <a href="{{ url_for('recruiter.download_applicant_resume', app_id=application.application_id, download=1) }}" class="pl-btn-dark">
+            <i class="bi bi-download"></i> Download PDF
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Candidate Profile & Academics -->
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Candidate Summary &amp; Academics</h2></div>
+            <div class="pl-card-body">
+                <div class="row g-3 mb-3 small">
+                    <div class="col-md-4"><strong>Email:</strong> {{ application.student_email }}</div>
+                    <div class="col-md-4"><strong>Phone:</strong> {{ application.student_phone }}</div>
+                    <div class="col-md-4"><strong>Batch:</strong> {{ student.enrollment_year }}–{{ student.graduation_year }}</div>
+                    <div class="col-12"><strong>Bio:</strong> {{ student.bio or '—' }}</div>
+                    <div class="col-12"><strong>Cover Note:</strong> {{ application.cover_note or 'No cover note provided.' }}</div>
+                </div>
+
+                <h3 class="h6 mb-2">Semester Academic Records</h3>
+                <div class="table-responsive mb-3">
+                    <table class="pl-table">
+                        <thead><tr><th>Semester</th><th>SGPA</th><th>CGPA</th><th>Backlogs</th><th>Verified</th></tr></thead>
+                        <tbody>
+                            {% for ac in academics %}
+                            <tr>
+                                <td>Sem {{ ac.semester }}</td>
+                                <td>{{ '%.2f'|format(ac.sgpa) }}</td>
+                                <td class="fw-semibold">{{ '%.2f'|format(ac.cgpa) }}</td>
+                                <td>{{ ac.active_backlogs }}</td>
+                                <td>{{ 'Yes' if ac.verified_by_admin else 'Pending' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-muted small">No academic records.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="h6 mb-2">Skills</h3>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% for sk in student_skills %}
+                    <span class="pl-badge badge-soft-blue">{{ sk.name }} ({{ sk.proficiency }})</span>
+                    {% else %}
+                    <span class="small text-muted">No skills listed.</span>
+                    {% endfor %}
+                </div>
+
+                <h3 class="h6 mb-2">Projects</h3>
+                {% for p in projects %}
+                <div class="border rounded p-2 mb-2 small">
+                    <div class="fw-semibold">{{ p.title }} <span class="text-primary">({{ p.tech_stack }})</span></div>
+                    <div class="text-muted">{{ p.description }}</div>
+                </div>
+                {% else %}
+                <div class="small text-muted mb-2">No projects listed.</div>
+                {% endfor %}
+
+                <h3 class="h6 mt-3 mb-2">Certifications</h3>
+                {% for c in certifications %}
+                <div class="small text-muted">• <strong>{{ c.name }}</strong> — {{ c.issuing_organization }} ({{ c.issue_date }})</div>
+                {% else %}
+                <div class="small text-muted">No certifications listed.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Scheduled Interview Rounds -->
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Interview Rounds ({{ rounds|length }})</h2></div>
+            <div class="pl-card-body">
+                {% for r in rounds %}
+                <div class="border rounded-3 p-3 mb-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>Round {{ r.round_number }}: {{ r.round_name }}</strong>
+                        <span class="pl-badge {{ r.result|status_badge }}">{{ r.result }}</span>
+                    </div>
+                    <div class="small text-muted">{{ r.scheduled_at }} · {{ r.mode }} {% if r.meeting_link_or_venue %}· {{ r.meeting_link_or_venue }}{% endif %}</div>
+                    {% if r.feedback %}<div class="small bg-light p-2 rounded mt-2">{{ r.feedback }}</div>{% endif %}
+                </div>
+                {% else %}
+                <div class="text-muted small">No interview rounds scheduled yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Update Application Status -->
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Update Application Status</h2></div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="update_status">
+                    <div class="mb-3">
+                        <label class="form-label">New Status</label>
+                        <select name="status" class="form-select" required>
+                            {% for st in statuses %}
+                            <option value="{{ st }}" {% if application.status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" rows="2" class="form-control" placeholder="Evaluation notes or decision reason..."></textarea>
+                    </div>
+                    <button type="submit" class="pl-btn-dark w-100 justify-content-center">Save Status Update</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Schedule Interview Round -->
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Schedule Interview Round</h2></div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="schedule_interview">
+                    <div class="row g-2 mb-2">
+                        <div class="col-4">
+                            <label class="form-label">Round # *</label>
+                            <input type="number" min="1" name="round_number" value="{{ rounds|length + 1 }}" class="form-control" required>
+                        </div>
+                        <div class="col-8">
+                            <label class="form-label">Round Name *</label>
+                            <input type="text" name="round_name" class="form-control" placeholder="Technical Round 1" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Date &amp; Time *</label>
+                        <input type="datetime-local" name="scheduled_at" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Mode *</label>
+                        <select name="mode" class="form-select">
+                            <option value="Online">Online</option>
+                            <option value="In-Person">In-Person</option>
+                            <option value="Phone">Phone</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Meeting Link / Venue</label>
+                        <input type="text" name="meeting_link_or_venue" class="form-control" placeholder="https://... or Room 302">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Interviewer Name</label>
+                        <input type="text" name="interviewer_name" class="form-control">
+                    </div>
+                    <button type="submit" class="pl-btn-primary w-100 justify-content-center">Schedule Round</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Status History</h2></div>
+            <div class="pl-card-body">
+                <ul class="pl-timeline">
+                    {% for h in history %}
+                    <li class="pl-timeline-item">
+                        <span class="pl-timeline-dot"></span>
+                        <div class="fw-semibold small">{{ h.new_status }}</div>
+                        <div class="small text-muted">{{ h.remarks }}</div>
+                        <div class="text-muted" style="font-size:0.74rem;">{{ h.changed_at }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

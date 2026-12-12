@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manage Recruiters · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Manage Recruiters</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Manage Recruiters</h1>
+    <p class="text-muted small mb-0">Review and approve registered corporate recruiters.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-tabs">
+    <a href="{{ url_for('admin.recruiters') }}" class="pl-tab {% if not status_filter %}active{% endif %}">All</a>
+    <a href="{{ url_for('admin.recruiters', status='Pending') }}" class="pl-tab {% if status_filter == 'Pending' %}active{% endif %}">Pending</a>
+    <a href="{{ url_for('admin.recruiters', status='Approved') }}" class="pl-tab {% if status_filter == 'Approved' %}active{% endif %}">Approved</a>
+    <a href="{{ url_for('admin.recruiters', status='Rejected') }}" class="pl-tab {% if status_filter == 'Rejected' %}active{% endif %}">Rejected</a>
+</div>
+
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Recruiter</th>
+                    <th>Company</th>
+                    <th>Designation</th>
+                    <th>Approval</th>
+                    <th>Account</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recruiters %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ r.full_name }}</div>
+                        <div class="small text-muted">{{ r.email }} · {{ r.phone }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-medium">{{ r.company_name }}</div>
+                        <span class="pl-badge {{ r.company_status|status_badge }}">{{ r.company_status }}</span>
+                    </td>
+                    <td class="small">{{ r.designation }}</td>
+                    <td><span class="pl-badge {{ r.approval_status|status_badge }}">{{ r.approval_status }}</span></td>
+                    <td><span class="pl-badge {{ 'badge-soft-emerald' if r.is_active else 'badge-soft-rose' }}">{{ 'Active' if r.is_active else 'Inactive' }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.recruiter_detail', recruiter_id=r.recruiter_id) }}" class="pl-btn-outline py-1 px-2 small">Details</a>
+                        {% if r.approval_status == 'Pending' %}
+                        <form method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="recruiter_id" value="{{ r.recruiter_id }}">
+                            <input type="hidden" name="decision" value="Approved">
+                            <button type="submit" class="pl-btn-dark py-1 px-2 small">Approve</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-5 text-muted small">No recruiters found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

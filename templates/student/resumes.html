@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Resume Management · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Resume Management</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Resume Management</h1>
+    <p class="text-muted small mb-0">Upload PDF resumes (max 5 MB), preview or download them, and set your default resume for quick applications.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Upload New PDF Resume</h2></div>
+            <div class="pl-card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="upload">
+                    <div class="mb-3">
+                        <label class="form-label">Resume Title *</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Backend SWE Resume 2026" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">PDF File * (Max 5 MB)</label>
+                        <input type="file" name="resume_file" accept=".pdf,application/pdf" class="form-control" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="is_default" id="isDefaultCheck" class="form-check-input">
+                        <label class="form-check-label small" for="isDefaultCheck">Set as default resume</label>
+                    </div>
+                    <button type="submit" class="pl-btn-dark w-100 justify-content-center"><i class="bi bi-upload"></i> Upload Resume</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Uploaded Resumes ({{ resumes|length }})</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead>
+                        <tr>
+                            <th>Title &amp; File</th>
+                            <th>Size</th>
+                            <th>Uploaded</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in resumes %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ r.title }}</div>
+                                <div class="small text-muted">{{ r.file_name }}</div>
+                            </td>
+                            <td class="small">{{ (r.file_size_bytes / 1024)|round(1) }} KB</td>
+                            <td class="small text-muted">{{ r.uploaded_at[:10] }}</td>
+                            <td>
+                                {% if r.is_default %}
+                                <span class="pl-badge badge-soft-emerald">Default</span>
+                                {% else %}
+                                <span class="pl-badge badge-soft-slate">Secondary</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ url_for('student.download_resume', resume_id=r.resume_id) }}" target="_blank" class="pl-btn-outline py-1 px-2 small" title="View PDF">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('student.download_resume', resume_id=r.resume_id, download=1) }}" class="pl-btn-outline py-1 px-2 small" title="Download PDF">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    {% if not r.is_default %}
+                                    <form method="POST" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="set_default">
+                                        <input type="hidden" name="resume_id" value="{{ r.resume_id }}">
+                                        <button type="submit" class="pl-btn-outline py-1 px-2 small" title="Set as Default">Set Default</button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="POST" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="resume_id" value="{{ r.resume_id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this resume?"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted small">No resumes uploaded yet. Upload a PDF resume to apply for jobs.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

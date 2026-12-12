@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Academic Information · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Academic Information</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h4 mb-1">Semester-wise Academic Records</h1>
+        <p class="text-muted small mb-0">Your latest semester CGPA and active backlogs are used for placement eligibility checks.</p>
+    </div>
+    {% if latest %}
+    <div class="pl-badge badge-soft-emerald">Latest: Sem {{ latest.latest_semester }} · CGPA {{ '%.2f'|format(latest.latest_cgpa) }} · Backlogs {{ latest.latest_backlogs }}</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Add / Update Semester Record</h2>
+            </div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="save">
+                    <div class="mb-3">
+                        <label class="form-label">Semester (1–10) *</label>
+                        <input type="number" name="semester" min="1" max="10" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">SGPA (0.00–10.00) *</label>
+                        <input type="number" step="0.01" min="0" max="10" name="sgpa" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cumulative CGPA (0.00–10.00) *</label>
+                        <input type="number" step="0.01" min="0" max="10" name="cgpa" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Active Backlogs *</label>
+                        <input type="number" min="0" max="20" name="active_backlogs" value="0" class="form-control" required>
+                    </div>
+                    <button type="submit" class="pl-btn-dark w-100 justify-content-center">Save Academic Record</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Recorded Semesters</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead>
+                        <tr>
+                            <th>Semester</th>
+                            <th>SGPA</th>
+                            <th>CGPA</th>
+                            <th>Active Backlogs</th>
+                            <th>Verification</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in records %}
+                        <tr>
+                            <td class="fw-semibold">Semester {{ rec.semester }}</td>
+                            <td>{{ '%.2f'|format(rec.sgpa) }}</td>
+                            <td class="fw-semibold text-primary">{{ '%.2f'|format(rec.cgpa) }}</td>
+                            <td>{{ rec.active_backlogs }}</td>
+                            <td>
+                                {% if rec.verified_by_admin %}
+                                <span class="pl-badge badge-soft-emerald"><i class="bi bi-patch-check"></i> Verified</span>
+                                {% else %}
+                                <span class="pl-badge badge-soft-amber">Pending Verification</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form method="POST" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="record_id" value="{{ rec.record_id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete Semester {{ rec.semester }} record?">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted small">No academic records added yet. Add your latest semester to unlock job eligibility checks.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

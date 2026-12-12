@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Placement Records · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Placement Records</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Official Placement Records</h1>
+        <p class="text-muted small mb-0">Verified student selections, package records, and offer acceptances.</p>
+    </div>
+    <a href="{{ url_for('admin.export_reports_csv') }}" class="pl-btn-dark"><i class="bi bi-download"></i> Export CSV</a>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if selected_without_record %}
+<div class="pl-card mb-4 border-warning">
+    <div class="pl-card-header bg-warning bg-opacity-10">
+        <h2 class="h6 mb-0">Selected Applications Pending Placement Record</h2>
+    </div>
+    <div class="pl-card-body">
+        <form method="POST" class="row g-2 align-items-end">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="create_from_app">
+            <div class="col-md-6">
+                <label class="form-label">Selected Application</label>
+                <select name="application_id" class="form-select" required>
+                    {% for sa in selected_without_record %}
+                    <option value="{{ sa.application_id }}">{{ sa.student_name }} — {{ sa.company_name }} ({{ sa.job_title }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Placement Date</label>
+                <input type="date" name="placement_date" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="pl-btn-dark w-100 justify-content-center">Create Placement Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr><th>Student</th><th>Department</th><th>Company &amp; Role</th><th>Package</th><th>Date</th><th>Offer Status</th><th>Update</th></tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ r.student_name }}</div>
+                        <div class="small text-muted">{{ r.enrollment_number }}</div>
+                    </td>
+                    <td class="small">{{ r.dept_code }}</td>
+                    <td>
+                        <div class="fw-medium">{{ r.company_name }}</div>
+                        <div class="small text-muted">{{ r.job_title }} ({{ r.job_type }})</div>
+                    </td>
+                    <td class="fw-semibold text-success">{{ r.package_amount|format_comp(r.package_currency, r.package_period) }}</td>
+                    <td class="small text-muted">{{ r.placement_date }}</td>
+                    <td><span class="pl-badge {{ r.offer_status|status_badge }}">{{ r.offer_status }}</span></td>
+                    <td>
+                        <form method="POST" class="d-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="action" value="update_offer">
+                            <input type="hidden" name="placement_id" value="{{ r.placement_id }}">
+                            <select name="offer_status" class="form-select form-select-sm" style="width:110px;">
+                                {% for opt in ['Offered', 'Accepted', 'Declined'] %}
+                                <option value="{{ opt }}" {% if r.offer_status == opt %}selected{% endif %}>{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="pl-btn-outline py-1 px-2 small">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center py-5 text-muted small">No placement records recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Profile · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Recruiter Profile</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Recruiter Profile</h1>
+    <p class="text-muted small mb-0">Manage your contact details and view your verification status.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card" style="max-width: 680px;">
+    <div class="pl-card-header">
+        <h2 class="h6 mb-0">Contact &amp; Role Information</h2>
+        <span class="pl-badge {{ recruiter.approval_status|status_badge }}">{{ recruiter.approval_status }}</span>
+    </div>
+    <div class="pl-card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ recruiter.full_name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Official Email</label>
+                    <input type="email" class="form-control bg-light" value="{{ recruiter.email }}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="text" name="phone" class="form-control" value="{{ recruiter.phone }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Designation *</label>
+                    <input type="text" name="designation" class="form-control" value="{{ recruiter.designation }}" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Associated Company</label>
+                    <input type="text" class="form-control bg-light" value="{{ recruiter.company_name }} ({{ recruiter.company_approval_status }})" disabled>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="pl-btn-dark">Save Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

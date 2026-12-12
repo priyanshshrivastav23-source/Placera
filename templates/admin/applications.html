@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Manage Applications · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Manage Applications</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">All Campus Applications</h1>
+        <p class="text-muted small mb-0">Monitor recruitment progress across every company, department, and stage.</p>
+    </div>
+    <span class="small text-muted">{{ applications|length }} records</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card mb-4">
+    <div class="pl-card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Company</label>
+                <select name="company_id" class="form-select">
+                    <option value="">All Companies</option>
+                    {% for c in companies %}
+                    <option value="{{ c.company_id }}" {% if filters.company_id == c.company_id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <select name="department_id" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                    <option value="{{ d.department_id }}" {% if filters.department_id == d.department_id %}selected{% endif %}>{{ d.code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in statuses %}
+                    <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="pl-btn-dark w-100 justify-content-center">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead><tr><th>Student</th><th>Company &amp; Role</th><th>CGPA</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                {% for a in applications %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ a.student_name }}</div>
+                        <div class="small text-muted">{{ a.enrollment_number }} · {{ a.department_code }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-medium">{{ a.company_name }}</div>
+                        <div class="small text-muted">{{ a.job_title }}</div>
+                    </td>
+                    <td class="small">{{ '%.2f'|format(a.current_cgpa) }}</td>
+                    <td class="small text-muted">{{ a.applied_at[:10] }}</td>
+                    <td><span class="pl-badge {{ a.status|status_badge }}">{{ a.status }}</span></td>
+                    <td class="text-end"><a href="{{ url_for('admin.application_detail', app_id=a.application_id) }}" class="pl-btn-outline py-1 px-2 small">Inspect</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-5 text-muted small">No applications found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

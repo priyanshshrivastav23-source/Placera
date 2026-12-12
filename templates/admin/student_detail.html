@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} · Student Details · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.students') }}" class="text-muted">&larr; Back to Students</a>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h1 class="h4 mb-0">{{ student.full_name }}</h1>
+            <span class="pl-badge {{ student.placement_status|status_badge }}">{{ student.placement_status }}</span>
+            <span class="pl-badge {{ 'badge-soft-emerald' if student.is_active else 'badge-soft-rose' }}">{{ 'Active' if student.is_active else 'Deactivated' }}</span>
+        </div>
+        <p class="text-muted small mb-0 mt-1">{{ student.enrollment_number }} · {{ student.dept_code }} ({{ student.dept_name }}) · {{ student.email }}</p>
+    </div>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="toggle_active">
+        <button type="submit" class="pl-btn-outline">
+            {{ 'Deactivate Account' if student.is_active else 'Activate Account' }}
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Academic Records</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Semester</th><th>SGPA</th><th>CGPA</th><th>Backlogs</th><th>Verification</th><th></th></tr></thead>
+                    <tbody>
+                        {% for ac in academics %}
+                        <tr>
+                            <td>Sem {{ ac.semester }}</td>
+                            <td>{{ '%.2f'|format(ac.sgpa) }}</td>
+                            <td class="fw-semibold">{{ '%.2f'|format(ac.cgpa) }}</td>
+                            <td>{{ ac.active_backlogs }}</td>
+                            <td>
+                                {% if ac.verified_by_admin %}
+                                <span class="pl-badge badge-soft-emerald">Verified</span>
+                                {% else %}
+                                <span class="pl-badge badge-soft-amber">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if not ac.verified_by_admin %}
+                                <form method="POST" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="verify_academic">
+                                    <input type="hidden" name="record_id" value="{{ ac.record_id }}">
+                                    <button type="submit" class="pl-btn-dark py-1 px-2 small">Verify</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center py-4 text-muted small">No academic records.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Applications ({{ applications|length }})</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Company &amp; Role</th><th>Status</th><th>Applied</th><th></th></tr></thead>
+                    <tbody>
+                        {% for a in applications %}
+                        <tr>
+                            <td><div class="fw-semibold small">{{ a.company_name }}</div><div class="text-muted small">{{ a.job_title }}</div></td>
+                            <td><span class="pl-badge {{ a.status|status_badge }}">{{ a.status }}</span></td>
+                            <td class="small text-muted">{{ a.applied_at[:10] }}</td>
+                            <td class="text-end"><a href="{{ url_for('admin.application_detail', app_id=a.application_id) }}" class="pl-btn-outline py-1 px-2 small">Inspect</a></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted small">No applications.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Profile &amp; Skills</h2></div>
+            <div class="pl-card-body small">
+                <div class="mb-2"><strong>Phone:</strong> {{ student.phone }}</div>
+                <div class="mb-2"><strong>Batch:</strong> {{ student.enrollment_year }} – {{ student.graduation_year }}</div>
+                <div class="mb-3"><strong>Bio:</strong> {{ student.bio or '—' }}</div>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for sk in skills %}
+                    <span class="pl-badge badge-soft-blue">{{ sk.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Resumes ({{ resumes|length }})</h2></div>
+            <div class="list-group list-group-flush">
+                {% for r in resumes %}
+                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <div class="fw-semibold small">{{ r.title }}</div>
+                        <div class="text-muted" style="font-size:0.75rem;">{{ r.file_name }}</div>
+                    </div>
+                    <a href="{{ url_for('admin.download_resume', resume_id=r.resume_id, download=1) }}" class="pl-btn-outline py-1 px-2 small">Download</a>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted small">No resumes uploaded.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Placement Offers ({{ placements|length }})</h2></div>
+            <div class="pl-card-body">
+                {% for p in placements %}
+                <div class="border rounded p-2 mb-2 small">
+                    <div class="fw-semibold">{{ p.company_name }} — {{ p.job_title }}</div>
+                    <div class="text-success">{{ p.package_amount|format_comp(p.package_currency, p.package_period) }} · {{ p.offer_status }}</div>
+                </div>
+                {% else %}
+                <div class="text-muted small">No placement records.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

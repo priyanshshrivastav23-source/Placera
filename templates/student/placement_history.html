@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Placement History · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Placement History</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Placement History &amp; Offers</h1>
+    <p class="text-muted small mb-0">Personal placement statistics and official campus job offers.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-kpi-strip mb-4">
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ stats.total_applications or 0 }}</div>
+        <div class="pl-kpi-label">Total Applications</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ stats.active_apps or 0 }}</div>
+        <div class="pl-kpi-label">In Progress</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ stats.selections or 0 }}</div>
+        <div class="pl-kpi-label">Final Selections</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ placements|length }}</div>
+        <div class="pl-kpi-label">Placement Offers</div>
+    </div>
+</div>
+
+<div class="pl-card">
+    <div class="pl-card-header"><h2 class="h6 mb-0">Recorded Placement Offers</h2></div>
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Company &amp; Role</th>
+                    <th>Job Type</th>
+                    <th>Compensation</th>
+                    <th>Placement Date</th>
+                    <th>Offer Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in placements %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ p.company_name }}</div>
+                        <div class="small text-muted">{{ p.job_title }}</div>
+                    </td>
+                    <td class="small">{{ p.job_type }}</td>
+                    <td class="fw-semibold text-success">{{ p.package_amount|format_comp(p.package_currency, p.package_period) }}</td>
+                    <td class="small text-muted">{{ p.placement_date }}</td>
+                    <td><span class="pl-badge {{ p.offer_status|status_badge }}">{{ p.offer_status }}</span></td>
+                    <td class="text-end">
+                        {% if p.offer_status == 'Offered' %}
+                        <form method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="placement_id" value="{{ p.placement_id }}">
+                            <input type="hidden" name="offer_status" value="Accepted">
+                            <button type="submit" class="pl-btn-dark py-1 px-2 small">Accept</button>
+                        </form>
+                        <form method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="placement_id" value="{{ p.placement_id }}">
+                            <input type="hidden" name="offer_status" value="Declined">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Decline this offer?">Decline</button>
+                        </form>
+                        {% else %}
+                        <span class="small text-muted">Finalized</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-5 text-muted small">No placement offers recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}My Certifications · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Certifications</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Certifications &amp; Credentials</h1>
+    <p class="text-muted small mb-0">Document verified industry certifications and technical credentials.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Add Certification</h2></div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add">
+                    <div class="mb-3">
+                        <label class="form-label">Certification Name *</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Issuing Organization *</label>
+                        <input type="text" name="issuing_organization" class="form-control" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Issue Date *</label>
+                            <input type="date" name="issue_date" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="date" name="expiry_date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Credential ID</label>
+                        <input type="text" name="credential_id" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Credential URL</label>
+                        <input type="url" name="credential_url" class="form-control">
+                    </div>
+                    <button type="submit" class="pl-btn-dark w-100 justify-content-center">Save Certification</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Earned Certifications ({{ certifications|length }})</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead>
+                        <tr>
+                            <th>Certification</th>
+                            <th>Organization</th>
+                            <th>Issued</th>
+                            <th>Credential ID</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cert in certifications %}
+                        <tr>
+                            <td class="fw-semibold">{{ cert.name }}</td>
+                            <td>{{ cert.issuing_organization }}</td>
+                            <td class="small text-muted">{{ cert.issue_date }}</td>
+                            <td class="small text-muted">{{ cert.credential_id or '—' }}</td>
+                            <td class="text-end">
+                                <form method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="certification_id" value="{{ cert.certification_id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this certification?"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted small">No certifications added yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

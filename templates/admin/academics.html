@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Manage Academic Records · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Academic Records</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Manage Academic Records</h1>
+        <p class="text-muted small mb-0">Verify student-submitted semester grades or add official verified records.</p>
+    </div>
+    <a href="{{ url_for('admin.academics', unverified='1' if not unverified_only else '') }}" class="pl-btn-outline">
+        {{ 'Show All Records' if unverified_only else 'Pending Verification Only' }}
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Add / Update Verified Record</h2></div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="save">
+                    <div class="mb-3">
+                        <label class="form-label">Student *</label>
+                        <select name="student_id" class="form-select" required>
+                            <option value="">Select student</option>
+                            {% for st in students %}
+                            <option value="{{ st.student_id }}">{{ st.full_name }} ({{ st.enrollment_number }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Semester (1–10) *</label>
+                        <input type="number" name="semester" min="1" max="10" class="form-control" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">SGPA *</label>
+                            <input type="number" step="0.01" min="0" max="10" name="sgpa" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">CGPA *</label>
+                            <input type="number" step="0.01" min="0" max="10" name="cgpa" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Active Backlogs *</label>
+                        <input type="number" min="0" name="active_backlogs" value="0" class="form-control" required>
+                    </div>
+                    <button type="submit" class="pl-btn-dark w-100 justify-content-center">Save &amp; Verify</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Academic Records ({{ records|length }})</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Student</th><th>Dept</th><th>Sem</th><th>SGPA</th><th>CGPA</th><th>Backlogs</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for r in records %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold small">{{ r.student_name }}</div>
+                                <div class="text-muted" style="font-size:0.75rem;">{{ r.enrollment_number }}</div>
+                            </td>
+                            <td class="small">{{ r.dept_code }}</td>
+                            <td class="small">Sem {{ r.semester }}</td>
+                            <td class="small">{{ '%.2f'|format(r.sgpa) }}</td>
+                            <td class="small fw-semibold">{{ '%.2f'|format(r.cgpa) }}</td>
+                            <td class="small">{{ r.active_backlogs }}</td>
+                            <td>
+                                {% if r.verified_by_admin %}
+                                <span class="pl-badge badge-soft-emerald">Verified</span>
+                                {% else %}
+                                <span class="pl-badge badge-soft-amber">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if not r.verified_by_admin %}
+                                <form method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="verify">
+                                    <input type="hidden" name="record_id" value="{{ r.record_id }}">
+                                    <button type="submit" class="pl-btn-dark py-1 px-2 small">Verify</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center py-4 text-muted small">No academic records found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Manage Students · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Manage Students</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Student Directory</h1>
+        <p class="text-muted small mb-0">Inspect student profiles, academic eligibility metrics, and placement status.</p>
+    </div>
+    <span class="small text-muted">{{ students|length }} students</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card mb-4">
+    <div class="pl-card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Search Name, Enrollment, or Email</label>
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <select name="department_id" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                    <option value="{{ d.department_id }}" {% if filters.department_id == d.department_id %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Placement Status</label>
+                <select name="placement_status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for ps in ['Unplaced', 'Placed', 'Opted Out'] %}
+                    <option value="{{ ps }}" {% if filters.placement_status == ps %}selected{% endif %}>{{ ps }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="pl-btn-dark w-100 justify-content-center">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Department &amp; Batch</th>
+                    <th>CGPA / Backlogs</th>
+                    <th>Placement Status</th>
+                    <th>Account</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ s.full_name }}</div>
+                        <div class="small text-muted">{{ s.enrollment_number }} · {{ s.email }}</div>
+                    </td>
+                    <td class="small">{{ s.dept_code }} · {{ s.graduation_year }}</td>
+                    <td class="small">
+                        {{ '%.2f'|format(s.latest_cgpa) if s.latest_cgpa is not none else 'N/A' }} /
+                        {{ s.latest_backlogs if s.latest_backlogs is not none else '0' }}
+                    </td>
+                    <td><span class="pl-badge {{ s.placement_status|status_badge }}">{{ s.placement_status }}</span></td>
+                    <td>
+                        <span class="pl-badge {{ 'badge-soft-emerald' if s.is_active else 'badge-soft-rose' }}">
+                            {{ 'Active' if s.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.student_detail', student_id=s.student_id) }}" class="pl-btn-outline py-1 px-2 small">Details</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-5 text-muted small">No students found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

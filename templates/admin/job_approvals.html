@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Job Approvals · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Job Approvals</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Job Posting Approval Queue</h1>
+    <p class="text-muted small mb-0">Approving a job posting makes it visible to students and automatically notifies eligible candidates.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card">
+    <div class="pl-card-header"><h2 class="h6 mb-0">Pending Job Postings ({{ pending_jobs|length }})</h2></div>
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead><tr><th>Role &amp; Company</th><th>Type &amp; Compensation</th><th>Criteria</th><th>Deadline</th><th class="text-end">Decision</th></tr></thead>
+            <tbody>
+                {% for j in pending_jobs %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ j.title }}</div>
+                        <div class="small text-muted">{{ j.company_name }} · Submitted by {{ j.recruiter_name }}</div>
+                    </td>
+                    <td class="small">{{ j.job_type }} · {{ j.compensation_amount|format_comp(j.compensation_currency, j.compensation_period) }}</td>
+                    <td class="small">CGPA &ge; {{ '%.2f'|format(j.min_cgpa) }} · Backlogs &le; {{ j.max_backlogs }}</td>
+                    <td class="small text-muted">{{ j.application_deadline }}</td>
+                    <td class="text-end">
+                        <form method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="job_id" value="{{ j.job_id }}">
+                            <input type="hidden" name="decision" value="Approved">
+                            <button type="submit" class="pl-btn-dark py-1 px-3 small">Approve &amp; Notify</button>
+                        </form>
+                        <form method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="job_id" value="{{ j.job_id }}">
+                            <input type="hidden" name="decision" value="Rejected">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Reject this job posting?">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center py-5 text-muted small">No job postings awaiting approval.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

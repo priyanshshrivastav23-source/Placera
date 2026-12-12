@@ -1,0 +1,79 @@
+{% from "components/logo.html" import placera_mark %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In · PLACERA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/css/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="pl-auth-page">
+    <div class="container py-4 d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('index') }}" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5">
+            {{ placera_mark(26, '#ffffff') }}
+            <span>Placera</span>
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">Back to Home</a>
+    </div>
+
+    <div class="flex-grow-1 d-flex align-items-center justify-content-center px-3 pb-5">
+        <div class="pl-auth-card" style="max-width: 440px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="pl-segmented-pill">
+                    <a href="{{ url_for('auth.register') }}" class="pl-segmented-item">Sign up</a>
+                    <a href="{{ url_for('auth.login') }}" class="pl-segmented-item active">Sign in</a>
+                </div>
+                <a href="{{ url_for('index') }}" class="text-secondary" aria-label="Close"><i class="bi bi-x-lg"></i></a>
+            </div>
+
+            <h1 class="h4 text-white fw-bold mb-1">Welcome back</h1>
+            <p class="small text-secondary mb-4">Sign in to your PLACERA student, recruiter, or administrator account.</p>
+
+            {% include "components/flash_messages.html" %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="email" class="form-label text-light small">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary text-secondary" style="border-color: rgba(255,255,255,0.14) !important;">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" id="email" name="email" value="{{ email or '' }}"
+                               class="form-control pl-auth-input" placeholder="you@placera.edu" required autofocus>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label text-light small">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary text-secondary" style="border-color: rgba(255,255,255,0.14) !important;">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input type="password" id="password" name="password"
+                               class="form-control pl-auth-input" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me">
+                        <label class="form-check-label small text-secondary" for="remember_me">Remember me</label>
+                    </div>
+                    <a href="{{ url_for('auth.forgot_password') }}" class="small text-light text-decoration-underline">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="pl-auth-submit mb-3">Sign In</button>
+            </form>
+
+            <div class="text-center small text-secondary pt-2 border-top border-secondary border-opacity-25">
+                New to PLACERA?
+                <a href="{{ url_for('auth.register') }}" class="text-white fw-semibold text-decoration-underline ms-1">Create an account</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manage Job Postings · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Job Postings</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h4 mb-1">Manage Job Postings</h1>
+        <p class="text-muted small mb-0">Track approval status, applicants, and open/closed state of your company's drives.</p>
+    </div>
+    <a href="{{ url_for('recruiter.create_job') }}" class="pl-btn-dark"><i class="bi bi-plus-lg"></i> Create Job Posting</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-tabs">
+    <a href="{{ url_for('recruiter.jobs', tab='all') }}" class="pl-tab {% if status_tab == 'all' %}active{% endif %}">All Postings</a>
+    <a href="{{ url_for('recruiter.jobs', tab='active') }}" class="pl-tab {% if status_tab == 'active' %}active{% endif %}">Active</a>
+    <a href="{{ url_for('recruiter.jobs', tab='pending') }}" class="pl-tab {% if status_tab == 'pending' %}active{% endif %}">Pending Approval</a>
+    <a href="{{ url_for('recruiter.jobs', tab='closed') }}" class="pl-tab {% if status_tab == 'closed' %}active{% endif %}">Closed</a>
+    <a href="{{ url_for('recruiter.jobs', tab='draft') }}" class="pl-tab {% if status_tab == 'draft' %}active{% endif %}">Draft</a>
+</div>
+
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Role &amp; Location</th>
+                    <th>Type &amp; Compensation</th>
+                    <th>Criteria</th>
+                    <th>Deadline</th>
+                    <th>Approval</th>
+                    <th>Status</th>
+                    <th>Applicants</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in jobs %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ j.title }}</div>
+                        <div class="small text-muted">{{ j.location }} · {{ j.openings }} openings</div>
+                    </td>
+                    <td class="small">
+                        <div>{{ j.job_type }}</div>
+                        <div class="text-muted">{{ j.compensation_amount|format_comp(j.compensation_currency, j.compensation_period) }}</div>
+                    </td>
+                    <td class="small">CGPA &ge; {{ '%.1f'|format(j.min_cgpa) }} · Backlogs &le; {{ j.max_backlogs }}</td>
+                    <td class="small text-muted">{{ j.application_deadline }}</td>
+                    <td><span class="pl-badge {{ j.approval_status|status_badge }}">{{ j.approval_status }}</span></td>
+                    <td><span class="pl-badge {{ j.posting_status|status_badge }}">{{ j.posting_status }}</span></td>
+                    <td class="fw-semibold">{{ j.applicant_count }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('recruiter.job_detail', job_id=j.job_id) }}" class="pl-btn-outline py-1 px-2 small">Manage</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center py-5 text-muted small">No job postings in this category.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

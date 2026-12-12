@@ -1,0 +1,183 @@
+{% from "components/logo.html" import placera_mark %}
+{% set ep = request.endpoint or '' %}
+
+<aside id="plSidebar" class="pl-sidebar">
+    <div class="pl-sidebar-brand">
+        <a href="{{ url_for('index') }}" class="pl-brand-link">
+            {{ placera_mark(24, '#0f172a') }}
+            <span>Placera</span>
+        </a>
+        {% if current_user %}
+        <span class="pl-role-pill">{{ current_user.role }}</span>
+        {% endif %}
+    </div>
+
+    <div class="pl-sidebar-scroll">
+        {% if current_user and current_user.role == 'student' %}
+            <div class="pl-nav-group-label">Main</div>
+            <a href="{{ url_for('student.dashboard') }}" class="pl-nav-link {% if ep == 'student.dashboard' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-grid"></i> Dashboard</span>
+            </a>
+            <a href="{{ url_for('student.opportunities') }}" class="pl-nav-link {% if ep in ['student.opportunities', 'student.opportunity_detail'] %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-briefcase"></i> Opportunities</span>
+            </a>
+            <a href="{{ url_for('student.applications') }}" class="pl-nav-link {% if ep in ['student.applications', 'student.application_detail'] %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-file-earmark-check"></i> My Applications</span>
+            </a>
+            <a href="{{ url_for('student.interviews') }}" class="pl-nav-link {% if ep == 'student.interviews' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-calendar-event"></i> Interviews</span>
+            </a>
+            <a href="{{ url_for('student.placement_history') }}" class="pl-nav-link {% if ep == 'student.placement_history' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-award"></i> Placement History</span>
+            </a>
+
+            <div class="pl-nav-group-label">Portfolio &amp; Profile</div>
+            <a href="{{ url_for('student.profile') }}" class="pl-nav-link {% if ep == 'student.profile' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-person"></i> My Profile</span>
+            </a>
+            <a href="{{ url_for('student.academics') }}" class="pl-nav-link {% if ep == 'student.academics' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-mortarboard"></i> Academics</span>
+            </a>
+            <a href="{{ url_for('student.skills') }}" class="pl-nav-link {% if ep == 'student.skills' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-lightning-charge"></i> My Skills</span>
+            </a>
+            <a href="{{ url_for('student.projects') }}" class="pl-nav-link {% if ep == 'student.projects' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-code-square"></i> My Projects</span>
+            </a>
+            <a href="{{ url_for('student.certifications') }}" class="pl-nav-link {% if ep == 'student.certifications' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-patch-check"></i> Certifications</span>
+            </a>
+            <a href="{{ url_for('student.resumes') }}" class="pl-nav-link {% if ep == 'student.resumes' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-file-earmark-pdf"></i> Resumes</span>
+            </a>
+
+            <div class="pl-nav-group-label">Other</div>
+            <a href="{{ url_for('student.notifications') }}" class="pl-nav-link {% if ep == 'student.notifications' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-bell"></i> Notifications</span>
+                {% if unread_notifications > 0 %}<span class="badge bg-danger rounded-pill">{{ unread_notifications }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('student.settings') }}" class="pl-nav-link {% if ep == 'student.settings' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-gear"></i> Account Settings</span>
+            </a>
+
+        {% elif current_user and current_user.role == 'recruiter' %}
+            <div class="pl-nav-group-label">Main</div>
+            <a href="{{ url_for('recruiter.dashboard') }}" class="pl-nav-link {% if ep == 'recruiter.dashboard' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-grid"></i> Dashboard</span>
+            </a>
+            <a href="{{ url_for('recruiter.jobs') }}" class="pl-nav-link {% if ep in ['recruiter.jobs', 'recruiter.job_detail', 'recruiter.create_job'] %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-folder2-open"></i> Job Postings</span>
+            </a>
+            <div class="pl-nav-sublist">
+                <a href="{{ url_for('recruiter.jobs', tab='active') }}" class="pl-nav-sublink {% if ep == 'recruiter.jobs' and request.args.get('tab') == 'active' %}active{% endif %}">
+                    <span>Active</span><span class="pl-dot"></span>
+                </a>
+                <a href="{{ url_for('recruiter.jobs', tab='pending') }}" class="pl-nav-sublink {% if ep == 'recruiter.jobs' and request.args.get('tab') == 'pending' %}active{% endif %}">
+                    <span>Pending</span>
+                </a>
+                <a href="{{ url_for('recruiter.jobs', tab='closed') }}" class="pl-nav-sublink {% if ep == 'recruiter.jobs' and request.args.get('tab') == 'closed' %}active{% endif %}">
+                    <span>Closed</span>
+                </a>
+                <a href="{{ url_for('recruiter.jobs', tab='draft') }}" class="pl-nav-sublink {% if ep == 'recruiter.jobs' and request.args.get('tab') == 'draft' %}active{% endif %}">
+                    <span>Draft</span>
+                </a>
+            </div>
+
+            <div class="pl-nav-group-label">Recruitment</div>
+            <a href="{{ url_for('recruiter.applicants') }}" class="pl-nav-link {% if ep in ['recruiter.applicants', 'recruiter.applicant_detail'] %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-people"></i> Applicants</span>
+            </a>
+            <a href="{{ url_for('recruiter.shortlisted') }}" class="pl-nav-link {% if ep == 'recruiter.shortlisted' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-person-check"></i> Shortlisted</span>
+            </a>
+            <a href="{{ url_for('recruiter.interviews') }}" class="pl-nav-link {% if ep == 'recruiter.interviews' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-calendar2-week"></i> Interviews</span>
+            </a>
+            <a href="{{ url_for('recruiter.reports') }}" class="pl-nav-link {% if ep == 'recruiter.reports' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-bar-chart"></i> Reports</span>
+            </a>
+
+            <div class="pl-nav-group-label">Organization &amp; Other</div>
+            <a href="{{ url_for('recruiter.company') }}" class="pl-nav-link {% if ep == 'recruiter.company' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-building"></i> Company Profile</span>
+            </a>
+            <a href="{{ url_for('recruiter.profile') }}" class="pl-nav-link {% if ep == 'recruiter.profile' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-person-badge"></i> Recruiter Profile</span>
+            </a>
+            <a href="{{ url_for('recruiter.notifications') }}" class="pl-nav-link {% if ep == 'recruiter.notifications' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-bell"></i> Notifications</span>
+                {% if unread_notifications > 0 %}<span class="badge bg-danger rounded-pill">{{ unread_notifications }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('recruiter.settings') }}" class="pl-nav-link {% if ep == 'recruiter.settings' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-gear"></i> Account Settings</span>
+            </a>
+
+        {% elif current_user and current_user.role == 'admin' %}
+            <div class="pl-nav-group-label">Overview</div>
+            <a href="{{ url_for('admin.dashboard') }}" class="pl-nav-link {% if ep == 'admin.dashboard' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-speedometer2"></i> Dashboard</span>
+            </a>
+            <a href="{{ url_for('admin.reports') }}" class="pl-nav-link {% if ep == 'admin.reports' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-graph-up-arrow"></i> Placement Reports</span>
+            </a>
+            <a href="{{ url_for('admin.placements') }}" class="pl-nav-link {% if ep == 'admin.placements' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-trophy"></i> Placement Records</span>
+            </a>
+
+            <div class="pl-nav-group-label">Approvals &amp; Drives</div>
+            <a href="{{ url_for('admin.company_approvals') }}" class="pl-nav-link {% if ep == 'admin.company_approvals' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-building-check"></i> Company Approvals</span>
+            </a>
+            <a href="{{ url_for('admin.job_approvals') }}" class="pl-nav-link {% if ep == 'admin.job_approvals' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-clipboard-check"></i> Job Approvals</span>
+            </a>
+            <a href="{{ url_for('admin.jobs') }}" class="pl-nav-link {% if ep == 'admin.jobs' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-briefcase"></i> Job Postings</span>
+            </a>
+            <a href="{{ url_for('admin.applications') }}" class="pl-nav-link {% if ep in ['admin.applications', 'admin.application_detail'] %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-file-earmark-text"></i> Applications</span>
+            </a>
+            <a href="{{ url_for('admin.interviews') }}" class="pl-nav-link {% if ep == 'admin.interviews' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-calendar-check"></i> Interviews</span>
+            </a>
+
+            <div class="pl-nav-group-label">Directory</div>
+            <a href="{{ url_for('admin.students') }}" class="pl-nav-link {% if ep in ['admin.students', 'admin.student_detail'] %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-people"></i> Students</span>
+            </a>
+            <a href="{{ url_for('admin.recruiters') }}" class="pl-nav-link {% if ep in ['admin.recruiters', 'admin.recruiter_detail'] %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-person-workspace"></i> Recruiters</span>
+            </a>
+            <a href="{{ url_for('admin.companies') }}" class="pl-nav-link {% if ep == 'admin.companies' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-buildings"></i> Companies</span>
+            </a>
+            <a href="{{ url_for('admin.departments') }}" class="pl-nav-link {% if ep == 'admin.departments' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-diagram-3"></i> Departments</span>
+            </a>
+            <a href="{{ url_for('admin.academics') }}" class="pl-nav-link {% if ep == 'admin.academics' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-journal-check"></i> Academic Records</span>
+            </a>
+
+            <div class="pl-nav-group-label">System</div>
+            <a href="{{ url_for('admin.notifications') }}" class="pl-nav-link {% if ep == 'admin.notifications' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-megaphone"></i> Notifications</span>
+                {% if unread_notifications > 0 %}<span class="badge bg-danger rounded-pill">{{ unread_notifications }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('admin.accounts') }}" class="pl-nav-link {% if ep == 'admin.accounts' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-shield-lock"></i> Account Management</span>
+            </a>
+            <a href="{{ url_for('admin.settings') }}" class="pl-nav-link {% if ep == 'admin.settings' %}active{% endif %}">
+                <span class="pl-nav-link-inner"><i class="bi bi-sliders"></i> Admin Settings</span>
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="pl-sidebar-footer">
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="pl-nav-link w-100 border-0 bg-transparent text-start text-danger">
+                <span class="pl-nav-link-inner"><i class="bi bi-box-arrow-left"></i> Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>

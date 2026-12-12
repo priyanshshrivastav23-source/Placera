@@ -1,0 +1,84 @@
+<header class="pl-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button id="plSidebarToggle" type="button" class="pl-icon-btn d-lg-none" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <div class="d-flex align-items-center gap-2 text-muted small">
+            {% block breadcrumb %}
+            <span class="fw-medium text-dark">{{ college_name }}</span>
+            <span class="text-muted">/</span>
+            <span>Cycle {{ academic_cycle }}</span>
+            {% if current_user and current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.settings') }}" class="text-muted ms-1" title="Edit College Name &amp; Placement Year"><i class="bi bi-pencil-square"></i></a>
+            {% endif %}
+            {% endblock %}
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        {% if current_user %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.notifications') }}" class="pl-icon-btn" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                    {% if unread_notifications > 0 %}
+                        <span class="pl-notif-count">{{ unread_notifications }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('student.opportunities') }}" class="pl-btn-dark">
+                    <i class="bi bi-search"></i> <span class="d-none d-sm-inline">Browse Jobs</span>
+                </a>
+            {% elif current_user.role == 'recruiter' %}
+                <a href="{{ url_for('recruiter.notifications') }}" class="pl-icon-btn" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                    {% if unread_notifications > 0 %}
+                        <span class="pl-notif-count">{{ unread_notifications }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('recruiter.create_job') }}" class="pl-btn-dark">
+                    <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Post Job</span>
+                </a>
+            {% elif current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.notifications') }}" class="pl-icon-btn" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                    {% if unread_notifications > 0 %}
+                        <span class="pl-notif-count">{{ unread_notifications }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('admin.reports') }}" class="pl-btn-dark">
+                    <i class="bi bi-file-earmark-bar-graph"></i> <span class="d-none d-sm-inline">Reports</span>
+                </a>
+            {% endif %}
+
+            <div class="dropdown ms-1">
+                <button class="btn btn-light border d-flex align-items-center gap-2 px-2 py-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    {% set display_name = current_profile.full_name if current_profile else current_user.email %}
+                    <span class="pl-avatar pl-avatar-dark" style="width:28px;height:28px;font-size:0.7rem;">{{ display_name|initials }}</span>
+                    <span class="d-none d-md-inline small fw-semibold text-dark">{{ display_name }}</span>
+                    <i class="bi bi-chevron-down small text-muted"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                    <li class="px-3 py-2 border-bottom">
+                        <div class="small fw-semibold">{{ display_name }}</div>
+                        <div class="text-muted" style="font-size:0.75rem;">{{ current_user.email }}</div>
+                    </li>
+                    {% if current_user.role == 'student' %}
+                        <li><a class="dropdown-item small" href="{{ url_for('student.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item small" href="{{ url_for('student.settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                    {% elif current_user.role == 'recruiter' %}
+                        <li><a class="dropdown-item small" href="{{ url_for('recruiter.profile') }}"><i class="bi bi-person-badge me-2"></i>Recruiter Profile</a></li>
+                        <li><a class="dropdown-item small" href="{{ url_for('recruiter.settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                    {% else %}
+                        <li><a class="dropdown-item small" href="{{ url_for('admin.settings') }}"><i class="bi bi-sliders me-2"></i>Admin Settings</a></li>
+                    {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="POST" action="{{ url_for('auth.logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="dropdown-item small text-danger"><i class="bi bi-box-arrow-left me-2"></i>Sign Out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</header>

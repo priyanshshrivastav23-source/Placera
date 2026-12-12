@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Application Details · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.applications') }}" class="text-muted">&larr; Back to My Applications</a>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h1 class="h4 mb-0">{{ application.job_title }}</h1>
+            <span class="pl-badge {{ application.status|status_badge }}">{{ application.status }}</span>
+        </div>
+        <p class="text-muted small mb-0 mt-1">{{ application.company_name }} · Applied {{ application.applied_at[:16] }}</p>
+    </div>
+    {% if application.status not in ['Selected', 'Withdrawn'] %}
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="withdraw">
+        <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Are you sure you want to withdraw this application?">
+            Withdraw Application
+        </button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Interview Rounds ({{ rounds|length }})</h2></div>
+            <div class="pl-card-body">
+                {% for r in rounds %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="fw-semibold">Round {{ r.round_number }}: {{ r.round_name }}</div>
+                        <span class="pl-badge {{ r.result|status_badge }}">{{ r.result }}</span>
+                    </div>
+                    <div class="small text-muted mb-1">
+                        <i class="bi bi-calendar-event me-1"></i>{{ r.scheduled_at }} · {{ r.mode }}
+                        {% if r.interviewer_name %} · Interviewer: {{ r.interviewer_name }}{% endif %}
+                    </div>
+                    {% if r.meeting_link_or_venue %}
+                    <div class="small mb-1"><strong>Venue / Link:</strong> {{ r.meeting_link_or_venue }}</div>
+                    {% endif %}
+                    {% if r.feedback %}
+                    <div class="small text-muted bg-light p-2 rounded mt-2"><strong>Feedback:</strong> {{ r.feedback }}</div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted small">No interview rounds scheduled yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Submitted Details</h2></div>
+            <div class="pl-card-body small">
+                <div class="mb-2"><strong>Resume Attached:</strong> {{ application.resume_title }} ({{ application.resume_file_name }})</div>
+                <div class="mb-2"><strong>Compensation:</strong> {{ application.compensation_amount|format_comp(application.compensation_currency, application.compensation_period) }}</div>
+                <div><strong>Cover Note:</strong> {{ application.cover_note or 'No cover note provided.' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Application Status History</h2></div>
+            <div class="pl-card-body">
+                <ul class="pl-timeline">
+                    {% for h in history %}
+                    <li class="pl-timeline-item">
+                        <span class="pl-timeline-dot"></span>
+                        <div class="fw-semibold small">{{ h.new_status }}</div>
+                        <div class="small text-muted">{{ h.remarks or 'Status updated' }}</div>
+                        <div class="text-muted" style="font-size:0.74rem;">{{ h.changed_at }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

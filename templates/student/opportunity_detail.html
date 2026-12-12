@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.opportunities') }}" class="text-muted">&larr; Back to Opportunities</a>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="h4 mb-0">{{ job.title }}</h1>
+            <span class="pl-badge badge-soft-blue">{{ job.job_type }}</span>
+            <span class="pl-badge {{ job.posting_status|status_badge }}">{{ job.posting_status }}</span>
+        </div>
+        <p class="text-muted small mb-0 mt-1">{{ job.company_name }} · {{ job.company_industry }} · {{ job.location }}</p>
+    </div>
+    {% if eligibility.eligible %}
+    <span class="pl-badge badge-soft-emerald"><i class="bi bi-check-circle-fill"></i> Eligible to Apply</span>
+    {% elif eligibility.already_applied %}
+    <span class="pl-badge {{ eligibility.existing_application_status|status_badge }}">Applied ({{ eligibility.existing_application_status }})</span>
+    {% else %}
+    <span class="pl-badge badge-soft-rose"><i class="bi bi-exclamation-circle-fill"></i> Not Eligible</span>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-kpi-strip mb-4">
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ job.compensation_amount|format_comp(job.compensation_currency, job.compensation_period) }}</div>
+        <div class="pl-kpi-label">{{ job.compensation_period }} ({{ job.compensation_currency }})</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ '%.2f'|format(job.min_cgpa) }}</div>
+        <div class="pl-kpi-label">Minimum CGPA</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ job.max_backlogs }}</div>
+        <div class="pl-kpi-label">Max Active Backlogs</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ job.openings }}</div>
+        <div class="pl-kpi-label">Openings</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ job.application_deadline }}</div>
+        <div class="pl-kpi-label">Application Deadline</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Job Description &amp; Requirements</h2></div>
+            <div class="pl-card-body">
+                <p class="mb-4" style="white-space: pre-line;">{{ job.description }}</p>
+
+                <h3 class="h6 mb-2">Eligible Academic Departments</h3>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    {% for b in branches %}
+                    <span class="pl-badge badge-soft-slate">{{ b.code }} — {{ b.name }}</span>
+                    {% else %}
+                    <span class="text-danger small">No eligible departments configured.</span>
+                    {% endfor %}
+                </div>
+
+                <h3 class="h6 mb-2">Required &amp; Preferred Skills</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for sk in skills %}
+                    <span class="pl-badge {% if sk.is_mandatory %}badge-soft-blue{% else %}badge-soft-slate{% endif %}">
+                        {{ sk.name }} {% if sk.is_mandatory %}(Required){% endif %}
+                    </span>
+                    {% else %}
+                    <span class="text-muted small">No specific skill tags listed.</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">About {{ job.company_name }}</h2></div>
+            <div class="pl-card-body">
+                <p class="small text-muted mb-2">{{ job.company_description or 'Approved campus recruitment partner.' }}</p>
+                <div class="small">
+                    <strong>Headquarters:</strong> {{ job.company_location }}
+                    {% if job.company_website %}
+                    · <a href="{{ job.company_website }}" target="_blank" rel="noopener">{{ job.company_website }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Backend Eligibility Checklist -->
+        <div class="pl-card mb-4">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Eligibility Verification</h2></div>
+            <div class="pl-card-body">
+                <ul class="list-unstyled small mb-3">
+                    <li class="mb-2">
+                        <i class="bi {% if eligibility.checks.get('department') %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %} me-2"></i>
+                        Department ({{ eligibility.student_department_code }})
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi {% if eligibility.checks.get('cgpa') %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %} me-2"></i>
+                        CGPA ({{ '%.2f'|format(eligibility.student_cgpa) if eligibility.student_cgpa is not none else 'Missing' }} vs &ge; {{ '%.2f'|format(job.min_cgpa) }})
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi {% if eligibility.checks.get('backlogs') %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %} me-2"></i>
+                        Active Backlogs ({{ eligibility.student_backlogs if eligibility.student_backlogs is not none else 'Missing' }} vs &le; {{ job.max_backlogs }})
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi {% if eligibility.checks.get('deadline') %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %} me-2"></i>
+                        Application Deadline ({{ job.application_deadline }})
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi {% if eligibility.checks.get('placement_policy') %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %} me-2"></i>
+                        Placement Policy Check
+                    </li>
+                </ul>
+
+                {% if not eligibility.eligible and eligibility.reasons %}
+                <div class="alert alert-danger py-2 px-3 small mb-0">
+                    {% for r in eligibility.reasons %}
+                    <div>• {{ r }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Apply Card -->
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Submit Application</h2></div>
+            <div class="pl-card-body">
+                {% if eligibility.already_applied %}
+                    <p class="small text-muted mb-3">You applied to this role. Current status: <strong>{{ eligibility.existing_application_status }}</strong>.</p>
+                    <a href="{{ url_for('student.application_detail', app_id=eligibility.existing_application_id) }}" class="pl-btn-dark w-100 justify-content-center">
+                        Track Application
+                    </a>
+                {% elif eligibility.eligible %}
+                    {% if resumes %}
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label class="form-label">Select Resume *</label>
+                            <select name="resume_id" class="form-select" required>
+                                {% for r in resumes %}
+                                <option value="{{ r.resume_id }}" {% if r.is_default %}selected{% endif %}>
+                                    {{ r.title }} ({{ r.file_name }}){% if r.is_default %} [Default]{% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Cover Note (Optional)</label>
+                            <textarea name="cover_note" rows="3" class="form-control" placeholder="Briefly share why you are a strong fit..."></textarea>
+                        </div>
+                        <button type="submit" class="pl-btn-dark w-100 justify-content-center">Submit Application</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-warning small mb-3">You must upload a PDF resume before applying.</div>
+                    <a href="{{ url_for('student.resumes') }}" class="pl-btn-dark w-100 justify-content-center">Upload Resume</a>
+                    {% endif %}
+                {% else %}
+                    <p class="small text-muted mb-0">Applications are restricted to eligible candidates meeting all drive criteria.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

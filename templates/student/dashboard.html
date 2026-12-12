@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<span class="fw-medium text-dark">Student Portal</span>
+<span class="text-muted">/</span>
+<span>Dashboard</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h1 class="h4 mb-0">Welcome, {{ student.full_name }}</h1>
+            <span class="pl-badge {{ student.placement_status|status_badge }}">
+                <i class="bi bi-circle-fill" style="font-size:6px;"></i> {{ student.placement_status }}
+            </span>
+        </div>
+        <p class="text-muted small mb-0 mt-1">
+            {{ student.enrollment_number }} · {{ student.department_code }} ({{ student.department_name }}) · Class of {{ student.graduation_year }}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('student.profile') }}" class="pl-btn-outline"><i class="bi bi-person"></i> Update Profile</a>
+        <a href="{{ url_for('student.resumes') }}" class="pl-btn-outline"><i class="bi bi-file-earmark-pdf"></i> Manage Resumes</a>
+        <a href="{{ url_for('student.opportunities') }}" class="pl-btn-dark"><i class="bi bi-briefcase"></i> Explore Drives</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Summary Strip -->
+<div class="pl-kpi-strip mb-4">
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ completion.percentage }}%</div>
+        <div class="pl-kpi-label">Profile Completion</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ '%.2f'|format(latest_acad.latest_cgpa) if latest_acad else 'N/A' }}</div>
+        <div class="pl-kpi-label">Current CGPA</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ eligible_count }} / {{ total_open_jobs }}</div>
+        <div class="pl-kpi-label">Eligible Opportunities</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ app_stats.total_apps or 0 }}</div>
+        <div class="pl-kpi-label">Applications Submitted</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ app_stats.shortlisted_apps or 0 }}</div>
+        <div class="pl-kpi-label">Shortlisted / Active</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ upcoming_interviews|length }}</div>
+        <div class="pl-kpi-label">Upcoming Interviews</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column -->
+    <div class="col-lg-8">
+        <!-- Recent Placement Opportunities -->
+        <div class="pl-card mb-4">
+            <div class="pl-card-header">
+                <div>
+                    <h2 class="h6 mb-0">Recent Placement Opportunities</h2>
+                    <div class="small text-muted">Approved campus recruitment drives currently open</div>
+                </div>
+                <a href="{{ url_for('student.opportunities') }}" class="small fw-semibold">View all &rarr;</a>
+            </div>
+            <div class="pl-card-body">
+                {% if recent_opportunities %}
+                <div class="row g-3">
+                    {% for job in recent_opportunities %}
+                    <div class="col-md-6">
+                        <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between bg-white">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="pl-avatar">{{ job.company_name|initials }}</span>
+                                        <div>
+                                            <div class="fw-semibold text-dark small">{{ job.title }}</div>
+                                            <div class="text-muted" style="font-size:0.78rem;">{{ job.company_name }} · {{ job.location }}</div>
+                                        </div>
+                                    </div>
+                                    <span class="pl-badge badge-soft-blue">{{ job.job_type }}</span>
+                                </div>
+                                <div class="row g-2 my-2">
+                                    <div class="col-6">
+                                        <div class="pl-stat-box">
+                                            <div class="pl-stat-box-val">{{ job.compensation_amount|format_comp(job.compensation_currency, job.compensation_period) }}</div>
+                                            <div class="pl-stat-box-lbl">Compensation</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="pl-stat-box">
+                                            <div class="pl-stat-box-val">CGPA &ge; {{ '%.1f'|format(job.min_cgpa) }}</div>
+                                            <div class="pl-stat-box-lbl">Deadline {{ job.application_deadline }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="{{ url_for('student.opportunity_detail', job_id=job.job_id) }}" class="pl-btn-outline w-100 justify-content-center mt-2">
+                                Check Eligibility &amp; Apply
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted small">No open recruitment drives available right now.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Application Status Overview</h2>
+                <a href="{{ url_for('student.applications') }}" class="small fw-semibold">All applications &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead>
+                        <tr>
+                            <th>Company &amp; Role</th>
+                            <th>Type</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in recent_apps %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ app.job_title }}</div>
+                                <div class="small text-muted">{{ app.company_name }}</div>
+                            </td>
+                            <td><span class="small">{{ app.job_type }}</span></td>
+                            <td class="small text-muted">{{ app.applied_at[:10] }}</td>
+                            <td><span class="pl-badge {{ app.status|status_badge }}">{{ app.status }}</span></td>
+                            <td class="text-end">
+                                <a href="{{ url_for('student.application_detail', app_id=app.application_id) }}" class="pl-btn-outline py-1 px-2 small">Details</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted small">You have not submitted any applications yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-4">
+        <!-- Application Breakdown Chart -->
+        <div class="pl-card mb-4">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Application Pipeline</h2>
+            </div>
+            <div class="pl-card-body">
+                {% if status_breakdown %}
+                <canvas id="studentAppChart" height="190"></canvas>
+                {% else %}
+                <div class="text-center py-4 text-muted small">Apply to opportunities to visualize your pipeline.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Upcoming Interviews -->
+        <div class="pl-card mb-4">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Upcoming Interviews</h2>
+                <a href="{{ url_for('student.interviews') }}" class="small fw-semibold">Schedule</a>
+            </div>
+            <div class="pl-card-body">
+                {% for iv in upcoming_interviews %}
+                <div class="border rounded-3 p-3 mb-2">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="fw-semibold small">{{ iv.company_name }}</div>
+                        <span class="pl-badge badge-soft-purple">Round {{ iv.round_number }}</span>
+                    </div>
+                    <div class="small text-muted mb-1">{{ iv.job_title }} · {{ iv.round_name }}</div>
+                    <div class="small text-dark"><i class="bi bi-clock me-1"></i>{{ iv.scheduled_at }} · {{ iv.mode }}</div>
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted small">No upcoming interviews scheduled.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Notifications -->
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Recent Notifications</h2>
+                <a href="{{ url_for('student.notifications') }}" class="small fw-semibold">See all</a>
+            </div>
+            <div class="pl-card-body">
+                {% for n in recent_notifications %}
+                <div class="pb-2 mb-2 {% if not loop.last %}border-bottom{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold small {% if not n.is_read %}text-primary{% endif %}">{{ n.title }}</span>
+                        {% if not n.is_read %}<span class="pl-dot"></span>{% endif %}
+                    </div>
+                    <div class="small text-muted">{{ n.message }}</div>
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted small">No notifications yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if status_breakdown %}
+<script>
+new Chart(document.getElementById("studentAppChart"), {
+    type: "doughnut",
+    data: {
+        labels: {{ status_breakdown|map(attribute='status')|list|tojson }},
+        datasets: [{
+            data: {{ status_breakdown|map(attribute='cnt')|list|tojson }},
+            backgroundColor: ["#2563eb", "#4f46e5", "#7c3aed", "#10b981", "#f59e0b", "#ef4444", "#64748b"]
+        }]
+    },
+    options: { plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }, cutout: "64%" }
+});
+</script>
+{% endif %}
+{% endblock %}

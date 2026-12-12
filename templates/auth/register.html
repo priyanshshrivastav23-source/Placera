@@ -1,0 +1,195 @@
+{% from "components/logo.html" import placera_mark %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up · PLACERA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/css/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="pl-auth-page">
+    <div class="container py-4 d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('index') }}" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5">
+            {{ placera_mark(26, '#ffffff') }}
+            <span>Placera</span>
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">Back to Home</a>
+    </div>
+
+    <div class="flex-grow-1 d-flex align-items-center justify-content-center px-3 pb-5">
+        <div class="pl-auth-card" style="max-width: 580px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="pl-segmented-pill">
+                    <a href="{{ url_for('auth.register') }}" class="pl-segmented-item active">Sign up</a>
+                    <a href="{{ url_for('auth.login') }}" class="pl-segmented-item">Sign in</a>
+                </div>
+                <a href="{{ url_for('index') }}" class="text-secondary" aria-label="Close"><i class="bi bi-x-lg"></i></a>
+            </div>
+
+            <h1 class="h4 text-white fw-bold mb-1">Create an account</h1>
+            <p class="small text-secondary mb-3">Select your portal role. Administrator accounts are provisioned internally.</p>
+
+            {% include "components/flash_messages.html" %}
+
+            <div class="mb-4">
+                <div class="pl-segmented-pill w-100 d-flex">
+                    <button type="button" id="btnRoleStudent" class="pl-segmented-item flex-fill text-center {% if selected_role == 'student' %}active{% endif %}">
+                        <i class="bi bi-mortarboard me-1"></i> Student
+                    </button>
+                    <button type="button" id="btnRoleRecruiter" class="pl-segmented-item flex-fill text-center {% if selected_role == 'recruiter' %}active{% endif %}">
+                        <i class="bi bi-building me-1"></i> Recruiter
+                    </button>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="role" id="roleInput" value="{{ selected_role }}">
+
+                <!-- Student Fields -->
+                <div id="studentFields" class="{% if selected_role != 'student' %}d-none{% endif %}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Full Name *</label>
+                            <input type="text" name="full_name" class="form-control pl-auth-input student-req"
+                                   value="{{ form_data.get('full_name', '') }}" placeholder="Aarav Sharma">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">College Enrollment No. / ID *</label>
+                            <input type="text" name="enrollment_number" class="form-control pl-auth-input student-req"
+                                   value="{{ form_data.get('enrollment_number', '') }}" placeholder="PL2023CSE001">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Email Address *</label>
+                            <input type="email" name="email" class="form-control pl-auth-input student-req"
+                                   value="{{ form_data.get('email', '') }}" placeholder="student@placera.edu">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Phone Number *</label>
+                            <input type="text" name="phone" class="form-control pl-auth-input student-req"
+                                   value="{{ form_data.get('phone', '') }}" placeholder="9876543210">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Department *</label>
+                            <select name="department_id" class="form-select pl-auth-input pl-auth-select student-req">
+                                <option value="">Select department</option>
+                                {% for d in departments %}
+                                <option value="{{ d.department_id }}" {% if form_data.get('department_id')|string == d.department_id|string %}selected{% endif %}>
+                                    {{ d.code }} — {{ d.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label text-light small">Enrollment Yr *</label>
+                            <input type="number" name="enrollment_year" min="2015" max="2035" class="form-control pl-auth-input student-req"
+                                   value="{{ form_data.get('enrollment_year', '2023') }}">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label text-light small">Graduation Yr *</label>
+                            <input type="number" name="graduation_year" min="2015" max="2040" class="form-control pl-auth-input student-req"
+                                   value="{{ form_data.get('graduation_year', '2027') }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recruiter Fields -->
+                <div id="recruiterFields" class="{% if selected_role != 'recruiter' %}d-none{% endif %}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Recruiter Name *</label>
+                            <input type="text" name="recruiter_name" class="form-control pl-auth-input recruiter-req"
+                                   value="{{ form_data.get('recruiter_name', '') }}" placeholder="Priya Nair">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Official Email Address *</label>
+                            <input type="email" name="official_email" class="form-control pl-auth-input recruiter-req"
+                                   value="{{ form_data.get('official_email', '') }}" placeholder="hr@company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Phone Number *</label>
+                            <input type="text" name="recruiter_phone" class="form-control pl-auth-input recruiter-req"
+                                   value="{{ form_data.get('recruiter_phone', '') }}" placeholder="9811223344">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Designation *</label>
+                            <input type="text" name="designation" class="form-control pl-auth-input recruiter-req"
+                                   value="{{ form_data.get('designation', '') }}" placeholder="Talent Acquisition Lead">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Company Name *</label>
+                            <input type="text" name="company_name" class="form-control pl-auth-input recruiter-req"
+                                   value="{{ form_data.get('company_name', '') }}" placeholder="VertexCloud Systems">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Company Website</label>
+                            <input type="url" name="company_website" class="form-control pl-auth-input"
+                                   value="{{ form_data.get('company_website', '') }}" placeholder="https://company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Industry *</label>
+                            <input type="text" name="industry" class="form-control pl-auth-input recruiter-req"
+                                   value="{{ form_data.get('industry', '') }}" placeholder="Cloud & SaaS">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small">Company Location *</label>
+                            <input type="text" name="company_location" class="form-control pl-auth-input recruiter-req"
+                                   value="{{ form_data.get('company_location', '') }}" placeholder="Bengaluru">
+                        </div>
+                    </div>
+                    <div class="alert alert-warning py-2 px-3 small mb-3">
+                        Recruiter and company accounts require Placement Cell approval before posting jobs.
+                    </div>
+                </div>
+
+                <!-- Shared Password Fields -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-light small">Password * (min 8 chars)</label>
+                        <input type="password" name="password" class="form-control pl-auth-input" placeholder="••••••••" minlength="8" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-light small">Confirm Password *</label>
+                        <input type="password" name="confirm_password" class="form-control pl-auth-input" placeholder="••••••••" minlength="8" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="pl-auth-submit mb-3">Create an account</button>
+            </form>
+
+            <div class="text-center small text-secondary pt-2 border-top border-secondary border-opacity-25">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}" class="text-white fw-semibold text-decoration-underline ms-1">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const roleInput = document.getElementById("roleInput");
+            const btnStudent = document.getElementById("btnRoleStudent");
+            const btnRecruiter = document.getElementById("btnRoleRecruiter");
+            const studentDiv = document.getElementById("studentFields");
+            const recruiterDiv = document.getElementById("recruiterFields");
+
+            function setRole(role) {
+                roleInput.value = role;
+                const isStu = role === "student";
+                btnStudent.classList.toggle("active", isStu);
+                btnRecruiter.classList.toggle("active", !isStu);
+                studentDiv.classList.toggle("d-none", !isStu);
+                recruiterDiv.classList.toggle("d-none", isStu);
+
+                document.querySelectorAll(".student-req").forEach(el => { el.required = isStu; });
+                document.querySelectorAll(".recruiter-req").forEach(el => { el.required = !isStu; });
+            }
+
+            btnStudent.addEventListener("click", () => setRole("student"));
+            btnRecruiter.addEventListener("click", () => setRole("recruiter"));
+            setRole(roleInput.value || "student");
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<span class="fw-medium text-dark">Placement Cell Admin</span>
+<span class="text-muted">/</span>
+<span>Dashboard</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h4 mb-1">Campus Placement Command Center</h1>
+        <p class="text-muted small mb-0">Live placement metrics, approval queues, and analytical breakdowns for {{ academic_cycle }}.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.company_approvals') }}" class="pl-btn-outline">
+            Company Approvals {% if summary.pending_companies %}<span class="badge bg-warning text-dark ms-1">{{ summary.pending_companies }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('admin.job_approvals') }}" class="pl-btn-outline">
+            Job Approvals {% if summary.pending_jobs %}<span class="badge bg-warning text-dark ms-1">{{ summary.pending_jobs }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('admin.settings') }}" class="pl-btn-outline"><i class="bi bi-sliders"></i> College &amp; Year</a>
+        <a href="{{ url_for('admin.reports') }}" class="pl-btn-dark"><i class="bi bi-graph-up"></i> Full Reports</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Strip -->
+<div class="pl-kpi-strip mb-4">
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.total_students }}</div>
+        <div class="pl-kpi-label">Registered Students</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.total_recruiters }} / {{ summary.total_companies }}</div>
+        <div class="pl-kpi-label">Recruiters / Companies</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.total_jobs }}</div>
+        <div class="pl-kpi-label">Job Postings</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.total_applications }}</div>
+        <div class="pl-kpi-label">Applications</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.placed_students }} ({{ summary.placement_percentage }}%)</div>
+        <div class="pl-kpi-label">Placed Students</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.avg_package|format_comp('INR', 'Per Annum') }}</div>
+        <div class="pl-kpi-label">Average Package</div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="pl-card h-100">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Department-wise Placements</h2></div>
+            <div class="pl-card-body">
+                <canvas id="adminDeptChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="pl-card h-100">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Company-wise Hires &amp; Applications</h2></div>
+            <div class="pl-card-body">
+                <canvas id="adminCompanyChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3">
+        <div class="pl-card h-100">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Application Statuses</h2></div>
+            <div class="pl-card-body">
+                {% if app_status_dist %}
+                <canvas id="adminAppStatusChart" height="220"></canvas>
+                {% else %}
+                <div class="text-center py-5 text-muted small">No application records yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Queues & Recent Activity -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="pl-card mb-4">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Pending Company Approvals ({{ pending_companies|length }})</h2>
+                <a href="{{ url_for('admin.company_approvals') }}" class="small fw-semibold">Manage queue &rarr;</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for c in pending_companies %}
+                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <div class="fw-semibold small">{{ c.name }}</div>
+                        <div class="text-muted" style="font-size:0.76rem;">{{ c.industry }} · {{ c.location }}</div>
+                    </div>
+                    <a href="{{ url_for('admin.company_approvals') }}" class="pl-btn-outline py-1 px-2 small">Review</a>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted small">No companies awaiting approval.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Recent Registrations</h2>
+                <a href="{{ url_for('admin.accounts') }}" class="small fw-semibold">All accounts &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Name / Email</th><th>Role</th><th>Registered</th></tr></thead>
+                    <tbody>
+                        {% for u in recent_registrations %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold small">{{ u.display_name }}</div>
+                                <div class="text-muted" style="font-size:0.75rem;">{{ u.email }}</div>
+                            </td>
+                            <td><span class="pl-badge badge-soft-slate text-capitalize">{{ u.role }}</span></td>
+                            <td class="small text-muted">{{ u.created_at[:10] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pl-card mb-4">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Pending Job Approvals ({{ pending_jobs|length }})</h2>
+                <a href="{{ url_for('admin.job_approvals') }}" class="small fw-semibold">Manage queue &rarr;</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for j in pending_jobs %}
+                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <div class="fw-semibold small">{{ j.title }}</div>
+                        <div class="text-muted" style="font-size:0.76rem;">{{ j.company_name }} · {{ j.job_type }} · {{ j.compensation_amount|format_comp(j.compensation_currency, j.compensation_period) }}</div>
+                    </div>
+                    <a href="{{ url_for('admin.job_approvals') }}" class="pl-btn-outline py-1 px-2 small">Review</a>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted small">No job postings awaiting approval.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Recent Placement Activity</h2>
+                <a href="{{ url_for('admin.placements') }}" class="small fw-semibold">All records &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Student</th><th>Company</th><th>Package</th></tr></thead>
+                    <tbody>
+                        {% for p in recent_placements %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold small">{{ p.student_name }}</div>
+                                <div class="text-muted" style="font-size:0.75rem;">{{ p.dept_code }}</div>
+                            </td>
+                            <td class="small">{{ p.company_name }} · {{ p.job_title }}</td>
+                            <td class="small fw-semibold text-success">{{ p.package_amount|format_comp(p.package_currency, p.package_period) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center py-4 text-muted small">No placement records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+new Chart(document.getElementById("adminDeptChart"), {
+    type: "bar",
+    data: {
+        labels: {{ dept_stats|map(attribute='department_code')|list|tojson }},
+        datasets: [
+            { label: "Total Students", data: {{ dept_stats|map(attribute='total_students')|list|tojson }}, backgroundColor: "#cbd5e1", borderRadius: 6 },
+            { label: "Placed", data: {{ dept_stats|map(attribute='placed_students')|list|tojson }}, backgroundColor: "#2563eb", borderRadius: 6 }
+        ]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+
+new Chart(document.getElementById("adminCompanyChart"), {
+    type: "bar",
+    data: {
+        labels: {{ company_stats|map(attribute='company_name')|list|tojson }},
+        datasets: [
+            { label: "Applications", data: {{ company_stats|map(attribute='total_applications')|list|tojson }}, backgroundColor: "#93c5fd", borderRadius: 6 },
+            { label: "Hires", data: {{ company_stats|map(attribute='total_hires')|list|tojson }}, backgroundColor: "#10b981", borderRadius: 6 }
+        ]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+
+{% if app_status_dist %}
+new Chart(document.getElementById("adminAppStatusChart"), {
+    type: "doughnut",
+    data: {
+        labels: {{ app_status_dist|map(attribute='status')|list|tojson }},
+        datasets: [{
+            data: {{ app_status_dist|map(attribute='cnt')|list|tojson }},
+            backgroundColor: ["#2563eb", "#4f46e5", "#7c3aed", "#10b981", "#f59e0b", "#ef4444", "#64748b"]
+        }]
+    },
+    options: { plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }, cutout: "60%" }
+});
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Manage Companies · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Manage Companies</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Partner Companies</h1>
+        <p class="text-muted small mb-0">Directory of registered recruiting organizations and their hiring activity.</p>
+    </div>
+    <a href="{{ url_for('admin.company_approvals') }}" class="pl-btn-outline">Approval Queue</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Add Partner Company</h2></div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Industry *</label>
+                        <input type="text" name="industry" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location *</label>
+                        <input type="text" name="location" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Website</label>
+                        <input type="url" name="website" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" rows="3" class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="pl-btn-dark w-100 justify-content-center">Add &amp; Approve Company</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pl-card">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Companies ({{ companies|length }})</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead>
+                        <tr><th>Company</th><th>Industry &amp; Location</th><th>Status</th><th>Jobs</th><th>Hires</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for c in companies %}
+                        <tr>
+                            <td class="fw-semibold">{{ c.company_name }}</td>
+                            <td class="small">{{ c.industry }} · {{ c.location }}</td>
+                            <td><span class="pl-badge {{ c.approval_status|status_badge }}">{{ c.approval_status }}</span></td>
+                            <td>{{ c.total_jobs }}</td>
+                            <td class="fw-semibold text-success">{{ c.total_hires }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted small">No companies registered.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

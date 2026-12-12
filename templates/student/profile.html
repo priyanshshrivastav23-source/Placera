@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}My Profile · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">My Profile</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h4 mb-1">My Student Profile</h1>
+        <p class="text-muted small mb-0">Keep your personal, contact, and social links accurate for recruiters.</p>
+    </div>
+    <span class="pl-badge badge-soft-blue">Profile Completion: {{ completion.percentage }}%</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Personal &amp; Contact Information</h2>
+            </div>
+            <div class="pl-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="full_name" class="form-control" value="{{ student.full_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Enrollment Number</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.enrollment_number }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.department_code }} — {{ student.department_name }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Batch</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.enrollment_year }} – {{ student.graduation_year }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="text" name="phone" class="form-control" value="{{ student.phone }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="form-select">
+                                <option value="">Select</option>
+                                {% for g_opt in ['Male', 'Female', 'Non-Binary', 'Prefer Not to Say'] %}
+                                <option value="{{ g_opt }}" {% if student.gender == g_opt %}selected{% endif %}>{{ g_opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" name="date_of_birth" class="form-control" value="{{ student.date_of_birth or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <input type="text" name="address" class="form-control" value="{{ student.address or '' }}" placeholder="City, State">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">LinkedIn URL</label>
+                            <input type="url" name="linkedin_url" class="form-control" value="{{ student.linkedin_url or '' }}" placeholder="https://linkedin.com/in/...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">GitHub URL</label>
+                            <input type="url" name="github_url" class="form-control" value="{{ student.github_url or '' }}" placeholder="https://github.com/...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Portfolio URL</label>
+                            <input type="url" name="portfolio_url" class="form-control" value="{{ student.portfolio_url or '' }}" placeholder="https://...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Professional Summary / Bio</label>
+                            <textarea name="bio" rows="3" class="form-control" placeholder="Highlight your technical interests, strengths, and career goals...">{{ student.bio or '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="pl-btn-dark">Save Profile Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="pl-card">
+            <div class="pl-card-header">
+                <h2 class="h6 mb-0">Profile Checklist</h2>
+            </div>
+            <div class="pl-card-body">
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar bg-primary" style="width: {{ completion.percentage }}%;"></div>
+                </div>
+                <div class="small fw-semibold mb-2">Completed ({{ completion.completed|length }})</div>
+                <ul class="list-unstyled small mb-3">
+                    {% for item in completion.completed %}
+                    <li class="text-success mb-1"><i class="bi bi-check-circle-fill me-1"></i> {{ item }}</li>
+                    {% endfor %}
+                </ul>
+                {% if completion.missing %}
+                <div class="small fw-semibold mb-2">Recommended Next Steps</div>
+                <ul class="list-unstyled small mb-0">
+                    {% for item in completion.missing %}
+                    <li class="text-muted mb-1"><i class="bi bi-circle me-1"></i> {{ item }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

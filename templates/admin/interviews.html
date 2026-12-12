@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Interview Management · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Interview Management</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">Campus Interview Rounds</h1>
+    <p class="text-muted small mb-0">Overview of all scheduled and completed interview rounds across companies.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead><tr><th>Student</th><th>Company &amp; Job</th><th>Round</th><th>Schedule &amp; Mode</th><th>Result</th><th>Update</th></tr></thead>
+            <tbody>
+                {% for r in rounds %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ r.student_name }}</div>
+                        <div class="small text-muted">{{ r.enrollment_number }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-medium">{{ r.company_name }}</div>
+                        <div class="small text-muted">{{ r.job_title }}</div>
+                    </td>
+                    <td class="small">Round {{ r.round_number }}: {{ r.round_name }}</td>
+                    <td class="small">{{ r.scheduled_at }} ({{ r.mode }})</td>
+                    <td><span class="pl-badge {{ r.result|status_badge }}">{{ r.result }}</span></td>
+                    <td style="min-width:250px;">
+                        <form method="POST" class="d-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="round_id" value="{{ r.round_id }}">
+                            <select name="result" class="form-select form-select-sm" style="width:105px;">
+                                {% for opt in ['Pending', 'Cleared', 'Failed', 'No Show'] %}
+                                <option value="{{ opt }}" {% if r.result == opt %}selected{% endif %}>{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" name="feedback" value="{{ r.feedback or '' }}" class="form-control form-control-sm" placeholder="Feedback">
+                            <button type="submit" class="pl-btn-dark py-1 px-2 small">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-5 text-muted small">No interview rounds recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My Applications · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">My Applications</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h4 mb-1">My Applications</h1>
+        <p class="text-muted small mb-0">Track progress across all submitted campus placement applications.</p>
+    </div>
+    <a href="{{ url_for('student.opportunities') }}" class="pl-btn-dark">Browse More Jobs</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-tabs">
+    <a href="{{ url_for('student.applications') }}" class="pl-tab {% if not status_filter %}active{% endif %}">All</a>
+    {% for st in ['Applied', 'Under Review', 'Shortlisted', 'Assessment', 'Interview', 'Selected', 'Rejected', 'Withdrawn'] %}
+    <a href="{{ url_for('student.applications', status=st) }}" class="pl-tab {% if status_filter == st %}active{% endif %}">{{ st }}</a>
+    {% endfor %}
+</div>
+
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Role &amp; Company</th>
+                    <th>Type</th>
+                    <th>Compensation</th>
+                    <th>Resume Used</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in applications %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ a.job_title }}</div>
+                        <div class="small text-muted">{{ a.company_name }} · {{ a.job_location }}</div>
+                    </td>
+                    <td class="small">{{ a.job_type }}</td>
+                    <td class="small fw-medium">{{ a.compensation_amount|format_comp(a.compensation_currency, a.compensation_period) }}</td>
+                    <td class="small text-muted">{{ a.resume_title }}</td>
+                    <td class="small text-muted">{{ a.applied_at[:10] }}</td>
+                    <td><span class="pl-badge {{ a.status|status_badge }}">{{ a.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('student.application_detail', app_id=a.application_id) }}" class="pl-btn-outline py-1 px-2 small">View Timeline</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted small">No applications found{% if status_filter %} in '{{ status_filter }}'{% endif %}.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

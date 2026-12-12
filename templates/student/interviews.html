@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Interview Schedule · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Interview Schedule</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 mb-1">My Interview Schedule &amp; Results</h1>
+    <p class="text-muted small mb-0">View all scheduled assessment and interview rounds across your applications.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Company &amp; Role</th>
+                    <th>Round</th>
+                    <th>Schedule</th>
+                    <th>Mode &amp; Venue / Link</th>
+                    <th>Result</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rounds %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ r.company_name }}</div>
+                        <div class="small text-muted">{{ r.job_title }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-medium">Round {{ r.round_number }}: {{ r.round_name }}</div>
+                        {% if r.interviewer_name %}<div class="small text-muted">{{ r.interviewer_name }}</div>{% endif %}
+                    </td>
+                    <td class="small">{{ r.scheduled_at }}</td>
+                    <td class="small">
+                        <span class="fw-medium">{{ r.mode }}</span>
+                        {% if r.meeting_link_or_venue %}<div class="text-muted">{{ r.meeting_link_or_venue }}</div>{% endif %}
+                    </td>
+                    <td><span class="pl-badge {{ r.result|status_badge }}">{{ r.result }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('student.application_detail', app_id=r.application_id) }}" class="pl-btn-outline py-1 px-2 small">Application</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-5 text-muted small">No interview rounds scheduled yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

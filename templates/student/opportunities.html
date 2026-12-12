@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Browse Opportunities · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('student.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Browse Opportunities</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h4 mb-1">Campus Placement Opportunities</h1>
+        <p class="text-muted small mb-0">Approved and open full-time roles and internships with live backend eligibility status.</p>
+    </div>
+    <span class="small text-muted">{{ items|length }} opportunities shown</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<div class="pl-card mb-4">
+    <div class="pl-card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Search Role, Company, or Location</label>
+                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="e.g., Software Engineer, VertexCloud, Bengaluru">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Job Type</label>
+                <select name="job_type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for jt in ['Full-time', 'Internship', 'Part-time'] %}
+                    <option value="{{ jt }}" {% if job_type == jt %}selected{% endif %}>{{ jt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check mb-2">
+                    <input type="checkbox" name="eligible_only" value="1" id="eligOnly" class="form-check-input" {% if eligible_only %}checked{% endif %}>
+                    <label for="eligOnly" class="form-check-label small fw-medium">Eligible only</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="pl-btn-dark w-100 justify-content-center">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 3-Column Card Grid (Reference: Image 4) -->
+{% if items %}
+<div class="row g-3">
+    {% for entry in items %}
+    {% set job = entry.job %}
+    {% set elig = entry.eligibility %}
+    <div class="col-md-6 col-xl-4">
+        <div class="pl-card h-100 d-flex flex-column justify-content-between p-3">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="pl-avatar">{{ job.company_name|initials }}</span>
+                        <div>
+                            <div class="fw-semibold text-dark">{{ job.title }}</div>
+                            <div class="small text-muted">{{ job.company_name }} · {{ job.location }}</div>
+                        </div>
+                    </div>
+                    <span class="pl-badge badge-soft-blue">{{ job.job_type }}</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="pl-stat-box">
+                            <div class="pl-stat-box-val">{{ job.compensation_amount|format_comp(job.compensation_currency, job.compensation_period) }}</div>
+                            <div class="pl-stat-box-lbl">Compensation</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pl-stat-box">
+                            <div class="pl-stat-box-val">CGPA &ge; {{ '%.1f'|format(job.min_cgpa) }}</div>
+                            <div class="pl-stat-box-lbl">Max Backlogs: {{ job.max_backlogs }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="small text-muted mb-2">
+                    <strong>Branches:</strong> {{ entry.branches|join(', ') if entry.branches else 'None configured' }}
+                </div>
+                <div class="small text-muted mb-3">
+                    <strong>Deadline:</strong> {{ job.application_deadline }} · <strong>Openings:</strong> {{ job.openings }}
+                </div>
+            </div>
+
+            <div class="pt-2 border-top">
+                {% if elig.already_applied %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="pl-badge {{ elig.existing_application_status|status_badge }}">Applied ({{ elig.existing_application_status }})</span>
+                        <a href="{{ url_for('student.application_detail', app_id=elig.existing_application_id) }}" class="pl-btn-outline py-1 px-2 small">View Application</a>
+                    </div>
+                {% elif elig.eligible %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="pl-badge badge-soft-emerald"><i class="bi bi-check-circle"></i> Eligible</span>
+                        <a href="{{ url_for('student.opportunity_detail', job_id=job.job_id) }}" class="pl-btn-dark py-1 px-3 small">View &amp; Apply</a>
+                    </div>
+                {% else %}
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="pl-badge badge-soft-rose"><i class="bi bi-x-circle"></i> Not Eligible</span>
+                        <a href="{{ url_for('student.opportunity_detail', job_id=job.job_id) }}" class="small">Details</a>
+                    </div>
+                    <div class="text-danger" style="font-size:0.75rem;">{{ elig.reasons[0] }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="pl-card p-5 text-center text-muted">
+    <i class="bi bi-briefcase fs-2 d-block mb-2"></i>
+    No placement opportunities match your current search criteria.
+</div>
+{% endif %}
+{% endblock %}

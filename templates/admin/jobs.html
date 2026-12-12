@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Manage Job Postings · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Manage Job Postings</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">All Campus Job Postings</h1>
+        <p class="text-muted small mb-0">Monitor and control all recruiter-submitted opportunities across the campus.</p>
+    </div>
+    <a href="{{ url_for('admin.job_approvals') }}" class="pl-btn-dark">Pending Job Approvals</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-tabs">
+    <a href="{{ url_for('admin.jobs') }}" class="pl-tab {% if not status_filter %}active{% endif %}">All</a>
+    <a href="{{ url_for('admin.jobs', status='Open') }}" class="pl-tab {% if status_filter == 'Open' %}active{% endif %}">Open</a>
+    <a href="{{ url_for('admin.jobs', status='Pending') }}" class="pl-tab {% if status_filter == 'Pending' %}active{% endif %}">Pending Approval</a>
+    <a href="{{ url_for('admin.jobs', status='Closed') }}" class="pl-tab {% if status_filter == 'Closed' %}active{% endif %}">Closed</a>
+</div>
+
+<div class="pl-card">
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead>
+                <tr><th>Job &amp; Company</th><th>Type &amp; Comp</th><th>Deadline</th><th>Approval</th><th>Posting</th><th>Applicants</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for j in jobs %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ j.title }}</div>
+                        <div class="small text-muted">{{ j.company_name }} · {{ j.recruiter_name }}</div>
+                    </td>
+                    <td class="small">{{ j.job_type }} · {{ j.compensation_amount|format_comp(j.compensation_currency, j.compensation_period) }}</td>
+                    <td class="small text-muted">{{ j.application_deadline }}</td>
+                    <td><span class="pl-badge {{ j.approval_status|status_badge }}">{{ j.approval_status }}</span></td>
+                    <td><span class="pl-badge {{ j.posting_status|status_badge }}">{{ j.posting_status }}</span></td>
+                    <td class="fw-semibold">{{ j.applicant_count }}</td>
+                    <td class="text-end">
+                        <form method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="job_id" value="{{ j.job_id }}">
+                            <input type="hidden" name="posting_status" value="{{ 'Closed' if j.posting_status == 'Open' else 'Open' }}">
+                            <button type="submit" class="pl-btn-outline py-1 px-2 small">{{ 'Close' if j.posting_status == 'Open' else 'Reopen' }}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center py-5 text-muted small">No job postings found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

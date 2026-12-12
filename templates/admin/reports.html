@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Placement Reports · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Placement Reports</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Placement Analytics &amp; Official Reports</h1>
+        <p class="text-muted small mb-0">SQL-aggregated department, company, package, and application reports.</p>
+    </div>
+    <a href="{{ url_for('admin.export_reports_csv') }}" class="pl-btn-dark"><i class="bi bi-file-earmark-spreadsheet"></i> Export Placement CSV</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-kpi-strip mb-4">
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.total_offers }}</div>
+        <div class="pl-kpi-label">Total Active Offers</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.placement_percentage }}%</div>
+        <div class="pl-kpi-label">Placement Rate</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.avg_package|format_comp('INR', 'Per Annum') }}</div>
+        <div class="pl-kpi-label">Average Package</div>
+    </div>
+    <div class="pl-kpi-cell">
+        <div class="pl-kpi-value">{{ summary.highest_package|format_comp('INR', 'Per Annum') }}</div>
+        <div class="pl-kpi-label">Highest Package</div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="pl-card h-100">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Department-wise Placement Statistics</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Dept</th><th>Students</th><th>Placed</th><th>Rate</th><th>Avg Package</th><th>Highest</th></tr></thead>
+                    <tbody>
+                        {% for d in dept_stats %}
+                        <tr>
+                            <td class="fw-semibold">{{ d.department_code }}</td>
+                            <td>{{ d.total_students }}</td>
+                            <td class="text-success fw-semibold">{{ d.placed_students }}</td>
+                            <td>{{ d.placement_percentage }}%</td>
+                            <td class="small">{{ d.avg_annual_package|format_comp('INR', 'Per Annum') }}</td>
+                            <td class="small">{{ d.highest_annual_package|format_comp('INR', 'Per Annum') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pl-card h-100">
+            <div class="pl-card-header"><h2 class="h6 mb-0">Application Status Report</h2></div>
+            <div class="table-responsive">
+                <table class="pl-table">
+                    <thead><tr><th>Status</th><th>Count</th><th>Share</th></tr></thead>
+                    <tbody>
+                        {% for r in app_status_report %}
+                        <tr>
+                            <td><span class="pl-badge {{ r.status|status_badge }}">{{ r.status }}</span></td>
+                            <td class="fw-semibold">{{ r.total }}</td>
+                            <td class="small text-muted">{{ r.percentage or 0 }}%</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center py-4 text-muted small">No application data.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="pl-card mb-4">
+    <div class="pl-card-header"><h2 class="h6 mb-0">Company-wise Recruitment Statistics</h2></div>
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead><tr><th>Company</th><th>Industry</th><th>Jobs</th><th>Applications</th><th>Shortlisted</th><th>Hires</th><th>Avg Package</th></tr></thead>
+            <tbody>
+                {% for c in company_stats %}
+                <tr>
+                    <td class="fw-semibold">{{ c.company_name }}</td>
+                    <td class="small">{{ c.industry }}</td>
+                    <td>{{ c.total_jobs }}</td>
+                    <td>{{ c.total_applications }}</td>
+                    <td>{{ c.shortlisted_count }}</td>
+                    <td class="fw-semibold text-success">{{ c.total_hires }}</td>
+                    <td class="small">{{ c.avg_annual_package|format_comp('INR', 'Per Annum') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="pl-card">
+    <div class="pl-card-header"><h2 class="h6 mb-0">Placed Student Register</h2></div>
+    <div class="table-responsive">
+        <table class="pl-table">
+            <thead><tr><th>Enrollment</th><th>Student</th><th>Dept</th><th>Company</th><th>Role</th><th>Package</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for p in placed_students %}
+                <tr>
+                    <td class="small text-muted">{{ p.enrollment_number }}</td>
+                    <td class="fw-semibold">{{ p.student_name }}</td>
+                    <td class="small">{{ p.dept_code }}</td>
+                    <td>{{ p.company_name }}</td>
+                    <td class="small">{{ p.job_title }}</td>
+                    <td class="fw-semibold text-success">{{ p.package_amount|format_comp(p.package_currency, p.package_period) }}</td>
+                    <td class="small text-muted">{{ p.placement_date }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center py-4 text-muted small">No active placement offers recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

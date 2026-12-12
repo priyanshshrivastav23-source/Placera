@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}View Applicants · PLACERA{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('recruiter.dashboard') }}" class="text-muted">Dashboard</a>
+<span class="text-muted">/</span>
+<span class="fw-medium text-dark">Applicants</span>
+{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Applicants</h1>
+        <p class="text-muted small mb-0">Filter candidates across your company's postings by department, CGPA, skills, and status.</p>
+    </div>
+    <span class="small text-muted">{{ applicants|length }} applicants found</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="pl-card mb-4">
+    <div class="pl-card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">Search Student</label>
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Name or ID">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Job Posting</label>
+                <select name="job_id" class="form-select">
+                    <option value="">All Jobs</option>
+                    {% for j in company_jobs %}
+                    <option value="{{ j.job_id }}" {% if filters.job_id == j.job_id %}selected{% endif %}>{{ j.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Department</label>
+                <select name="department_id" class="form-select">
+                    <option value="">All Depts</option>
+                    {% for d in departments %}
+                    <option value="{{ d.department_id }}" {% if filters.department_id == d.department_id %}selected{% endif %}>{{ d.code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Min CGPA</label>
+                <input type="number" step="0.1" min="0" max="10" name="min_cgpa" value="{{ filters.min_cgpa if filters.min_cgpa is not none else '' }}" class="form-control" placeholder="e.g. 8.0">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Skill</label>
+                <select name="skill_id" class="form-select">
+                    <option value="">Any Skill</option>
+                    {% for s in skills %}
+                    <option value="{{ s.skill_id }}" {% if filters.skill_id == s.skill_id %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in statuses %}
+                    <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                <a href="{{ url_for('recruiter.applicants') }}" class="pl-btn-outline">Reset</a>
+                <button type="submit" class="pl-btn-dark">Apply Filters</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if applicants %}
+<div class="row g-3">
+    {% for a in applicants %}
+    <div class="col-md-6 col-xl-4">
+        <div class="pl-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="pl-avatar">{{ a.student_name|initials }}</span>
+                        <div>
+                            <div class="fw-semibold text-dark">{{ a.student_name }}</div>
+                            <div class="small text-muted">{{ a.enrollment_number }} · {{ a.department_code }}</div>
+                        </div>
+                    </div>
+                    <span class="pl-badge {{ a.status|status_badge }}">{{ a.status }}</span>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="pl-stat-box">
+                            <div class="pl-stat-box-val">{{ '%.2f'|format(a.current_cgpa) }}</div>
+                            <div class="pl-stat-box-lbl">Current CGPA</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pl-stat-box">
+                            <div class="pl-stat-box-val">{{ a.active_backlogs }}</div>
+                            <div class="pl-stat-box-lbl">Backlogs</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="small text-muted mb-3">Applied for: <strong class="text-dark">{{ a.job_title }}</strong></div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('recruiter.download_applicant_resume', app_id=a.application_id) }}" target="_blank" class="pl-btn-outline flex-fill justify-content-center small">
+                    <i class="bi bi-file-earmark-pdf"></i> Resume
+                </a>
+                <a href="{{ url_for('recruiter.applicant_detail', app_id=a.application_id) }}" class="pl-btn-dark flex-fill justify-content-center small">
+                    Review
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="pl-card p-5 text-center text-muted small">No applicants match your filters.</div>
+{% endif %}
+{% endblock %}
